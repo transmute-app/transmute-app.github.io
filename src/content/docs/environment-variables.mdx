@@ -78,6 +78,23 @@ For OIDC configuration variables, please see [OIDC / SSO Integration](/docs/oidc
 >
 > If both `HOST` and `HOSTS` are used at the same time, the value set in `HOSTS` will be used, and a warning to this effect will be logged.
 
+### Media URL imports on Synology
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `ALLOW_MEDIA_IMPORT_WITHOUT_SECCOMP` | `false` | Allow a media URL import to continue when Linux reports that it cannot install Transmute’s seccomp filter. Transmute still uses the filter whenever it can. |
+
+Use this setting only on a private instance where you trust everyone who can import URLs. The reported Synology DS1522+ ran DSM 7.4.1 with kernel 4.4.302+ and showed `Cannot isolate the media import worker: [Errno 22] Invalid argument` for YouTube and Facebook imports. Seccomp support depends on the kernel build used by the NAS model. [Issue #354](https://github.com/transmute-app/transmute/issues/354)
+
+When the worker runs without the filter, Transmute still checks that the submitted URL and connections through its download broker resolve to public addresses. The worker and helpers such as FFmpeg can also connect directly to services reachable from the container, including your NAS or LAN. Keep the default for instances that accept imports from untrusted users.
+
+For an affected installation, add the following entry under the Transmute service and recreate the container. Keep Docker’s default security profile enabled.
+
+```yaml
+environment:
+  - ALLOW_MEDIA_IMPORT_WITHOUT_SECCOMP=true
+```
+
 ### Storage
 
 | Variable | Default | Description |
