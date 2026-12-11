@@ -1,15 +1,10 @@
 import { Link } from 'react-router-dom'
+import { FaArrowRight, FaDocker } from 'react-icons/fa6'
+import './conversions.css'
 
 export default function InstallCTA() {
-  return (
-    <aside className="my-8 rounded-2xl border border-primary/25 bg-primary/5 p-6">
-      <h2 className="text-xl font-semibold text-white mb-2">Convert files on your own instance</h2>
-      <p className="text-text-muted mb-4">Install Transmute with Docker or choose managed hosting on PikaPods. File conversion runs on that instance.</p>
-      <div className="flex flex-wrap gap-3">
-        <Link to="/docs/getting-started/" className="rounded-lg bg-primary px-5 py-2.5 font-semibold text-white hover:bg-primary-dark">Install with Docker</Link>
-        <a href="https://www.pikapods.com/pods?run=transmute" className="rounded-lg border border-gray-600 px-5 py-2.5 text-white hover:border-primary">Host on PikaPods</a>
-      </div>
-      <p className="text-sm text-text-muted mt-3">Free software; hosting costs and your instance’s resource limits still apply.</p>
-    </aside>
-  )
+  return <section className="formats-install">
+    <div><h2>Set up your converter.</h2><p>Convert and compress in a workspace you control. Run Transmute with Docker or choose managed hosting on PikaPods.</p></div>
+    <div className="formats-install-actions"><Link to="/docs/getting-started/" className="formats-button"><FaDocker aria-hidden="true" /> Install Transmute <FaArrowRight aria-hidden="true" /></Link><a href="https://www.pikapods.com/pods?run=transmute" className="formats-text-link">Host on PikaPods <FaArrowRight aria-hidden="true" /></a><small>Free software. Hosting is up to you.</small></div>
+  </section>
 }

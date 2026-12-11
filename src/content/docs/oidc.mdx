@@ -1,12 +1,14 @@
 ---
 title: OIDC / SSO Integration
 description: Allow login and user account creation via OIDC providers such as Authentik and Authelia
-order: 3
+order: 10
 ---
 
-OIDC support allows users to sign in to Transmute using an external identity provider such as Authentik, Authelia, or another OpenID Connect compatible SSO solution. If you are using Transmute with OIDC, and your Transmute instance is behind a reverse proxy, please make sure to set your `APP_URL` evironment variable as well. See [environment variables](/docs/environment-variables/).
+# OIDC / SSO Integration
 
-# Configuration
+OIDC support allows users to sign in to Transmute using an external identity provider such as Authentik, Authelia, or another OpenID Connect compatible SSO solution. If you are using Transmute with OIDC, and your Transmute instance is behind a reverse proxy, please make sure to set your `APP_URL` environment variable as well. See [environment variables](/docs/environment-variables/).
+
+## Configuration
 
 OIDC is configured through the following environment variables:
 
@@ -28,7 +30,7 @@ Examples:
 - `https://transmute.domain.com/api/oidc/callback`
 - `http://192.168.1.1:3313/api/oidc/callback`
 
-Again - if you are using Transmute with OIDC, and your Transmute instance is behind a reverse proxy, please make sure to set your `APP_URL` evironment variable as well. See [environment variables](/docs/environment-variables/).
+Again - if you are using Transmute with OIDC, and your Transmute instance is behind a reverse proxy, please make sure to set your `APP_URL` environment variable as well. See [environment variables](/docs/environment-variables/).
 
 ## Environment Variables
 
@@ -99,7 +101,7 @@ Defaults to `true`.
 
 Controls whether or not `/auth` automatically triggers the OAUTH flow, or if users should have to click "Log in with SSO" first. Setting this to true means you cannot use username and password to log in through the UI.
 
-# URL Example
+## URL Example
 
 A common setup uses a public URL for browser redirects and an internal URL for container-to-container communication:
 
@@ -108,7 +110,7 @@ OIDC_ISSUER_URL=https://auth.domain.com/application/o/transmute/
 OIDC_INTERNAL_URL=http://192.168.1.1:9000/application/o/transmute/
 ```
 
-# Docker Compose Example
+## Docker Compose Example
 
 Below is a working example for integrating Transmute with Authentik:
 
@@ -145,7 +147,7 @@ volumes:
   transmute_data:
 ```
 
-# Notes
+## Notes
 
 * Your OIDC provider must be configured with the correct redirect URL for Transmute.
 * `OIDC_ISSUER_URL` should usually be the user-facing URL that browsers can access.

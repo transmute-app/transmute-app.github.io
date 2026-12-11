@@ -4,7 +4,7 @@ import { FaGithub } from 'react-icons/fa6'
 export default function Footer() {
   return (
     <footer className="border-t border-gray-800/60 bg-surface-dark">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="site-container py-12">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 mb-10">
           {/* Brand */}
           <div>
@@ -25,11 +25,11 @@ export default function Footer() {
 
           {/* Links */}
           <div>
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-text-muted mb-3">Resources</h4>
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-text-muted mb-3">Resources</h2>
             <ul className="space-y-2 text-sm">
               <li><Link to="/compare/" className="text-text-muted hover:text-white">Compare file converters</Link></li>
               <li>
-                <Link to="/docs/" className="text-text-muted hover:text-white transition-colors">
+                <Link to="/docs/getting-started/" className="text-text-muted hover:text-white transition-colors">
                   Documentation
                 </Link>
               </li>
@@ -48,7 +48,7 @@ export default function Footer() {
 
           {/* Community */}
           <div>
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-text-muted mb-3">Community</h4>
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-text-muted mb-3">Community</h2>
             <ul className="space-y-2 text-sm">
               <li>
                 <a href="https://github.com/transmute-app/transmute" target="_blank" rel="noopener" className="text-text-muted hover:text-white transition-colors">

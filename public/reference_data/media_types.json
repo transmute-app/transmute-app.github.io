@@ -341,7 +341,8 @@
     ],
     "aliases": [
       "doc"
-    ]
+    ],
+    "sample_file": "None"
   },
   {
     "id": "docx",
@@ -784,7 +785,8 @@
     ],
     "aliases": [
       "m4b"
-    ]
+    ],
+    "sample_file": "None"
   },
   {
     "id": "m4v",

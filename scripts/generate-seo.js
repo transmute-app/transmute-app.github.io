@@ -11,7 +11,7 @@
  * Usage:  node scripts/generate-seo.js
  */
 
-import { readFileSync, writeFileSync, readdirSync } from 'node:fs'
+import { copyFileSync, readFileSync, writeFileSync, readdirSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import fm from 'front-matter'
@@ -19,7 +19,9 @@ import fm from 'front-matter'
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const PUBLIC = resolve(__dirname, '..', 'public')
 const DOCS = resolve(__dirname, '..', 'src', 'content', 'docs')
-const MEDIA_TYPES_PATH = resolve(PUBLIC, 'reference_data', 'media_types.json')
+const MEDIA_TYPES_PATH = resolve(__dirname, '..', 'src', 'data', 'media_types.json')
+// Preserve the public registry URL; editable application data belongs in src.
+copyFileSync(MEDIA_TYPES_PATH, resolve(PUBLIC, 'reference_data', 'media_types.json'))
 
 const SITE_URL = 'https://transmute.sh'
 
@@ -61,12 +63,16 @@ function parseDocSections(doc) {
     chunks: [],
   }
 
+  let fence = ''
   for (const line of lines) {
-    if (/^```/.test(line.trim())) {
+    const marker = line.trim().match(/^(`{3,}|~{3,})/)
+    if (marker) {
+      if (!fence) fence = marker[1]
+      else if (marker[1][0] === fence[0] && marker[1].length >= fence.length) fence = ''
       continue
     }
 
-    const headingMatch = line.match(/^(#{1,6})\s+(.+)$/)
+    const headingMatch = !fence && line.match(/^(#{1,6})\s+(.+)$/)
     if (headingMatch) {
       sections.push({
         title: currentSection.title,
@@ -117,24 +123,22 @@ function parseDocSections(doc) {
 
 const INTRO = `# Transmute
 
-> Transmute is a free, open-source, self-hosted file converter and compressor. Convert and compress images, video, audio, data, documents, 3D models, and more on your own hardware with Docker. No file size limits, no watermarks, no third-party uploads — full privacy.
+> Transmute is a free, open-source, self-hosted file converter and compressor. Convert and compress images, video, audio, data, documents, 3D models, and more on your own hardware with Docker. No conversion credits or watermarks; file handling and resource limits are controlled by your deployment.
 
-Transmute is a self-hosted alternative to cloud-based file converters like CloudConvert, FreeConvert, and Convertio. It runs entirely on your own hardware via Docker, keeping all files private. It supports converting between hundreds of formats across images (PNG, JPG, WebP, SVG, BMP, HEIC), video (MKV, MP4, MOV, AVI, WebM), audio (MP3, WAV, FLAC, AAC, OGG), documents (PDF, DOCX, TXT, Markdown, HTML), data (CSV, JSON, YAML, Parquet), 3D models (STL, OBJ, PLY, GLB, 3MF, DXF), diagrams (draw.io), fonts, subtitles, and more. It also compresses images, PDFs, audio, video, and GIFs to reduce file size while keeping the same format, with simple compression levels to balance quality and size. It has a clean web UI, a full REST API, built-in authentication with per-user data isolation, and seven built-in themes.
+Transmute is a self-hosted alternative to cloud-based file converters like CloudConvert, FreeConvert, and Convertio. It runs entirely on your own hardware via Docker, keeping file processing on your instance. It supports converting between hundreds of formats across images (PNG, JPG, WebP, SVG, BMP, HEIC), video (MKV, MP4, MOV, AVI, WebM), audio (MP3, WAV, FLAC, AAC, OGG), documents (PDF, DOCX, TXT, Markdown, HTML), data (CSV, JSON, YAML, Parquet), 3D models (STL, OBJ, PLY, GLB, 3MF, DXF), diagrams (draw.io), fonts, subtitles, and more. It also compresses images, PDFs, audio, video, and GIFs to reduce file size while keeping the same format, with simple compression levels to balance quality and size. It has a clean web UI, a full REST API, built-in authentication with per-user data isolation, and eight built-in themes.
 
 - License: MIT
 - Source Code: https://github.com/transmute-app/transmute
-- Docker Image: ghcr.io/transmute-app/transmute:main`
+- Docker Image: ghcr.io/transmute-app/transmute:latest`
 
 // ── Static pages (non-doc routes) ────────────────────────────────────
 
 const STATIC_PAGES = [
   { path: '/',             changefreq: 'weekly', priority: '1.0', label: 'Home', desc: 'Overview of the self-hosted file converter and compressor.' },
   { path: '/compare/', changefreq: 'monthly', priority: '0.7', label: 'Compare File Converters', desc: 'Compare Transmute, ConvertX and CloudConvert.' },
-  ...readdirSync(resolve(DOCS, '../comparisons')).filter((file) => file.endsWith('.mdx')).map((file) => {
-    const { attributes } = fm(readFileSync(resolve(DOCS, '../comparisons', file), 'utf8'))
-    return { path: `/compare/${file.replace(/\.mdx$/, '')}/`, changefreq: 'monthly', priority: '0.7', label: attributes.title, desc: attributes.description }
-  }),
-  { path: '/docs/',        changefreq: 'weekly', priority: '0.8' },
+  ...JSON.parse(readFileSync(resolve(DOCS, '../comparisons/metadata.json'), 'utf8')).map((entry) => ({
+    path: `/compare/${entry.slug}/`, changefreq: 'monthly', priority: '0.7', label: entry.title, desc: entry.description,
+  })),
   { path: '/conversions/', changefreq: 'daily',  priority: '0.9', label: 'Supported Conversions', desc: 'Browse every file format conversion supported by Transmute.' },
 ]
 
@@ -155,6 +159,16 @@ const docs = mdxFiles
 
 const mediaTypes = JSON.parse(readFileSync(MEDIA_TYPES_PATH, 'utf-8'))
   .filter((mt) => mt.id && !mt.hide)
+
+// Keep homepage counts current without shipping the conversion graph in its bundle.
+const conversionGraph = JSON.parse(readFileSync(resolve(__dirname, '../src/data/conversions.json'), 'utf-8'))
+const visibleFormatIds = new Set(mediaTypes.map(({ id }) => id.toLowerCase()))
+const publicPairs = new Set(Object.entries(conversionGraph).flatMap(([from, outputs]) =>
+  visibleFormatIds.has(from.toLowerCase())
+    ? outputs.filter((to) => visibleFormatIds.has(to.toLowerCase())).map((to) => `${from.toLowerCase()}:${to.toLowerCase()}`)
+    : [],
+))
+writeFileSync(resolve(__dirname, '../src/data/catalogStats.json'), `${JSON.stringify({ formats: mediaTypes.length, conversions: publicPairs.size }, null, 2)}\n`)
 
 // ── Generate sitemap.xml ─────────────────────────────────────────────
 

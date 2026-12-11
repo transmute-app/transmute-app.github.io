@@ -2,19 +2,61 @@ export interface FormatGuide {
   title: string
   description: string
   intro: string
-  steps: string[]
+  steps?: string[]
   sections: { title: string; text: string }[]
   related: string[]
 }
 
 export const formatGuides: Record<string, FormatGuide> = {
+  png: {
+    title: 'PNG Converter — WebP, JPEG, AVIF & More',
+    description: 'Convert PNG images to WebP, JPEG, AVIF and other formats on your own Transmute instance. Compare transparency, quality and output choices.',
+    intro: 'Convert PNG images for websites, photo sharing, or documents. Choose WebP or AVIF for a smaller image with transparency, or JPEG when the destination requires it.',
+    sections: [
+      { title: 'WebP, JPEG or AVIF?', text: 'WebP and AVIF support transparency and adjustable quality. JPEG is useful for photographs when the receiving app expects it, but it cannot keep a transparent background. Compare file size and visible detail on your own image; a different extension alone does not guarantee a smaller file.' },
+      { title: 'What happens to a transparent PNG?', text: 'When exporting PNG to JPEG, Transmute places transparent pixels on a white background. For logos, cutouts and interface assets that need transparent edges, choose WebP or another alpha-capable output and inspect the result against its intended background.' },
+      { title: 'Can I make the PNG smaller without changing its format?', text: 'Use Compress mode in your Transmute workspace to keep PNG as the output. Converting to a lossy format changes the image representation; keep the original if you need to edit it again.' },
+    ],
+    related: ['webp', 'jpeg', 'avif', 'tiff'],
+  },
+  mp4: {
+    title: 'MP4 Converter — WebM, MKV, MP3 & More',
+    description: 'Convert MP4 video to WebM, MKV, audio and animation formats with self-hosted Transmute. Choose an output for video playback, audio or compression.',
+    intro: 'Convert an MP4 into another video format, export its audio, or make an animation. Choose the output according to where the result will play.',
+    sections: [
+      { title: 'Keep the video or export just the audio?', text: 'WebM and MKV are video outputs. MP3 and WAV are audio outputs: the result will have no picture, and the source needs an audio track. GIF, WebP and APNG are image-animation outputs, so they do not carry the video’s sound.' },
+      { title: 'Will changing the container improve quality?', text: 'A new file extension cannot restore detail missing from the source. Transmute can re-encode the video; do not assume a lossless container-only remux. Higher quality usually costs more space or processing time. Check motion, audio sync and playback in the target app.' },
+      { title: 'Just need a smaller MP4?', text: 'Choose Compress mode to keep MP4 as the format, then select an available compression level. This is a different job from converting MP4 to WebM or extracting MP3 audio. Keep the source so you can compare the result.' },
+    ],
+    related: ['webm', 'mkv', 'mov', 'mp3'],
+  },
+  fb2: {
+    title: 'FB2 Converter — EPUB, KEPUB, PDF & More',
+    description: 'Convert FictionBook FB2 ebooks to EPUB, KEPUB or PDF on your Transmute instance. Choose reflowable ebooks for reading or fixed pages for printing.',
+    intro: 'Move a FictionBook ebook to your reader’s preferred format. EPUB keeps text reflowable, KEPUB targets Kobo, and PDF gives you fixed pages for sharing or printing.',
+    sections: [
+      { title: 'EPUB or PDF for an FB2 book?', text: 'Choose EPUB for a reader that lets you change font size and reflow text. Choose PDF when page layout matters more than adjustable text. After conversion, check chapter breaks, illustrations, footnotes and the table of contents in the app you will use.' },
+      { title: 'Reading on Kobo?', text: 'Choose KEPUB when you want Kobo’s ebook format. Transmute writes the result with a .kepub.epub suffix; keep that full filename suffix when transferring the book. EPUB is also useful when you want to share a DRM-free copy across different reader apps.' },
+    ],
+    related: ['epub', 'kepub', 'pdf', 'azw3'],
+  },
+  parquet: {
+    title: 'Parquet Converter — CSV, Excel & JSON',
+    description: 'Export Parquet tables to CSV, Excel XLSX or JSON with self-hosted Transmute. Understand schema, data-type and spreadsheet limitations before converting.',
+    intro: 'Export a Parquet table for a spreadsheet or another data tool. Choose CSV for a plain table, XLSX for Excel, or JSON for a record-oriented interchange format.',
+    sections: [
+      { title: 'What changes when I export to CSV?', text: 'CSV stores text values rather than Parquet’s typed column schema. When importing the result elsewhere, specify how dates, nulls and identifiers should be read. Nested values may need additional handling. Compare row counts and representative records before using the export.' },
+      { title: 'Can I open a large Parquet file in Excel?', text: 'XLSX is convenient for reviewing a table, but a spreadsheet is not a replacement for a columnar dataset. Excel limits worksheet size, and the conversion reads the Parquet table into a dataframe in server memory. For large data, check available memory and use a data-analysis tool when a spreadsheet cannot hold the result.' },
+      { title: 'Is the Parquet metadata preserved?', text: 'Treat this as an export of table values, not a complete copy of the Parquet file. Its storage layout, compression and metadata do not transfer directly to CSV or Excel. Keep the original Parquet file if those properties matter to downstream processing.' },
+    ],
+    related: ['csv', 'xlsx', 'json', 'feather'],
+  },
   tgs: {
     title: 'TGS to GIF, WebP & JSON: Telegram Sticker Converter',
-    description: 'Convert Telegram TGS stickers to GIF, WebP, APNG or Lottie JSON with self-hosted Transmute. Learn which directions work and how to preserve animation.',
-    intro: 'Turn an existing Telegram animated sticker into a shareable animation or unpack its Lottie JSON. Transmute processes the file on your own instance. This website documents the converter; it does not accept file uploads.',
+    description: 'Convert Telegram TGS stickers to GIF, WebP, APNG or Lottie JSON with self-hosted Transmute. Export animated stickers or extract their Lottie JSON.',
+    intro: 'Turn an existing Telegram animated sticker into a shareable animation or unpack its Lottie JSON. Transmute processes the file on your own instance.',
     steps: ['Open your Transmute instance and upload the .tgs sticker.', 'Choose GIF for broad compatibility, WebP or APNG for an animated image, or JSON for the underlying Lottie document.', 'Run the conversion, download the result, and preview it in the application where you intend to use it.'],
     sections: [
-      { title: 'Can I convert MP4, WebM, GIF or PNG to TGS?', text: 'Transmute currently reads TGS files; it does not create them. Renaming a video or image to .tgs will not work. TGS contains a compressed Lottie animation, so creating a Telegram animated sticker requires a compatible animation authoring and export workflow. The conversion directions below show the supported paths.' },
       { title: 'TGS to GIF or WebP: which should I choose?', text: 'Choose GIF when the destination requires it. Try animated WebP or APNG when your destination supports them and you need to preserve transparency. Rendering turns the vector animation into pixels, so inspect motion, edges and file size after export. Animation outputs require the renderer in your Transmute deployment; JSON extraction does not.' },
       { title: 'What is a TGS file?', text: 'A TGS file is a gzip-compressed Lottie JSON document used for Telegram animated stickers. Exporting to JSON unpacks that document; it does not turn the sticker into a video. Keep the original TGS if you may need its vector animation again.' },
     ],

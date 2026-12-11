@@ -1,12 +1,12 @@
 ---
 title: API Reference
 description: Interact with Transmute programmatically — upload files, convert formats, and download results via a simple REST API.
-order: 7
+order: 11
 ---
 
 # API Reference
 
-Transmute exposes a REST API so you can automate file conversions without the web UI. All endpoints (except health checks and bootstrap status) require a valid Bearer token — see [Authentication & Users](/docs/authentication) for details on obtaining one.
+Transmute exposes a REST API so you can automate file conversions without the web UI. File and conversion endpoints require a valid Bearer token — see [Authentication & Users](/docs/authentication/) for details on obtaining one.
 
 For `curl`, use this header format:
 
@@ -18,11 +18,6 @@ AUTH="Authorization: Bearer ${API_KEY}"
 Then pass `-H "${AUTH}"` on every authenticated request.
 
 > **Interactive docs** — Every Transmute instance serves auto-generated ReDoc documentation at [`/api/docs`](http://localhost:3313/api/docs). The full OpenAPI specification is also available on [GitHub](https://github.com/transmute-app/openapi-specifications/blob/main/openapi.json).
-
----
-
-## Examples & Samples
-Sample files for testing and real examples using our API can be found in [transmute-app/samples-examples](https://github.com/transmute-app/samples-examples).
 
 ---
 
@@ -50,12 +45,15 @@ curl -X POST http://localhost:3313/api/files \
     "extension": ".jpg",
     "size_bytes": 204800,
     "sha256_checksum": "abc123def456...",
-    "compatible_formats": ["png", "gif", "webp", "bmp", "tiff", "ico"]
+    "compatible_formats": {
+      "png": [],
+      "webp": ["low", "medium", "high"]
+    }
   }
 }
 ```
 
-The `compatible_formats` array tells you exactly which output formats are supported for this file. Use one of these values in the next step.
+The `compatible_formats` object maps output formats to their available quality settings. This shortened example shows PNG with no quality tiers and WebP with three. Use an output key from your actual response in the next step.
 
 ---
 
@@ -67,8 +65,7 @@ curl -X POST http://localhost:3313/api/conversions \
   -H "Content-Type: application/json" \
   -d '{
     "id": "123e4567-e89b-12d3-a456-426614174000",
-    "output_format": "png",
-    "quality": "high"
+    "output_format": "png"
   }'
 ```
 
@@ -87,7 +84,7 @@ curl -X POST http://localhost:3313/api/conversions \
 
 The returned `id` is the converted file's identifier — use it to download the result.
 
-The `quality` field is optional and only applies to output formats that support quality tiers. Supported values are `low`, `medium`, and `high`. See [Quality Reference](/docs/quality-reference) for the exact format-specific encoder settings.
+The `quality` field is optional and only applies to output formats that support quality tiers. Supported values are `low`, `medium`, and `high`. See [Quality Reference](/docs/quality-reference/) for the exact format-specific encoder settings.
 
 ---
 
@@ -274,7 +271,7 @@ curl -X POST http://localhost:3313/api/default-qualities \
   -d '{ "output_format": "mp4", "quality": "medium" }'
 ```
 
-See [Quality Reference](/docs/quality-reference) for what each level means per format.
+See [Quality Reference](/docs/quality-reference/) for what each level means per format.
 
 ---
 
@@ -300,3 +297,7 @@ See [Quality Reference](/docs/quality-reference) for what each level means per f
 | `GET` | `/api/default-qualities` | List default quality mappings |
 | `POST` | `/api/default-qualities` | Create or update a default quality mapping |
 | `DELETE` | `/api/default-qualities/{output_format}` | Delete a default quality mapping |
+
+
+## Examples & Samples
+Sample files for testing and real examples using our API can be found in [transmute-app/samples-examples](https://github.com/transmute-app/samples-examples).

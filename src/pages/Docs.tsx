@@ -1,10 +1,14 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { useParams, Link, useLocation } from 'react-router-dom'
+import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useParams, Link, useLocation, useNavigate } from 'react-router-dom'
 import { useSEO } from '../hooks/useSEO'
 import { DOCS_METADATA } from '../seo.ts'
-import { docs, getDocBySlug } from '../content/docs/index.ts'
+import { getDocBySlug } from '../content/docs/index.ts'
 import { DocsProvider } from '../components/DocsProvider.tsx'
 import DocSearch from '../components/DocSearch.tsx'
+import Breadcrumbs from '../components/Breadcrumbs'
+import NotFound from './NotFound'
+import { docGroups, orderedDocs, docLabels, docOutline } from '../content/docs/navigation'
+import { FaArrowLeft, FaArrowRight, FaChevronDown, FaGithub } from 'react-icons/fa6'
 
 function forceScrollTop() {
   window.scrollTo(0, 0)
@@ -111,18 +115,17 @@ function highlightFirstMatch(nodes: Node[], matchText: string) {
 }
 
 export default function Docs() {
-  const { slug } = useParams<{ slug: string }>()
+  const { slug: requestedSlug } = useParams<{ slug: string }>()
+  const slug = requestedSlug ?? 'getting-started'
+  const navigate = useNavigate()
   const location = useLocation()
-  const [sidebarOpen, setSidebarOpen] = useState(false)
+  useEffect(() => {
+    if (!requestedSlug) navigate(`/docs/getting-started/${location.search}${location.hash}`, { replace: true })
+  }, [requestedSlug, navigate, location.search, location.hash])
   const contentRef = useRef<HTMLDivElement>(null)
 
   const activeDoc = slug ? getDocBySlug(slug) : undefined
   const DocContent = activeDoc?.Component
-
-  function handleSidebarNavigation() {
-    setSidebarOpen(false)
-    forceScrollTop()
-  }
 
   useSEO({
     noindex: Boolean(slug && !activeDoc),
@@ -158,7 +161,7 @@ export default function Docs() {
         let secondFrame = 0
         firstFrame = requestAnimationFrame(() => {
           secondFrame = requestAnimationFrame(() => {
-            contentRoot.querySelector<HTMLElement>(`#${CSS.escape(sectionId)}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
           })
         })
         return () => {
@@ -182,7 +185,7 @@ export default function Docs() {
       }
 
       if (sectionId) {
-        contentRoot.querySelector<HTMLElement>(`#${CSS.escape(sectionId)}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
       }
     }
 
@@ -197,94 +200,34 @@ export default function Docs() {
     }
   }, [DocContent, location.hash, location.search])
 
-  return (
-    <div className="max-w-7xl mx-auto flex min-h-[calc(100vh-8rem)]">
-      {/* Mobile sidebar toggle */}
-      <button
-        onClick={() => setSidebarOpen(!sidebarOpen)}
-        className="lg:hidden fixed bottom-6 right-6 z-50 bg-primary text-white p-3 rounded-full shadow-lg shadow-primary/25"
-        aria-label="Toggle sidebar"
-      >
-        <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-          <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-        </svg>
-      </button>
+  if (!activeDoc) return <NotFound />
 
-      {/* Sidebar */}
-      <aside
-        className={`
-          fixed lg:sticky top-16 left-0 z-40 h-[calc(100vh-4rem)] w-64 shrink-0
-          bg-surface-dark/95 backdrop-blur-xl lg:bg-transparent border-r border-gray-800/60 lg:border-r-0
-          overflow-y-auto transition-transform lg:translate-x-0
-          ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}
-        `}
-      >
-        <nav className="p-6 space-y-1">
-          <DocSearch />
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-text-muted mb-4">
-            Documentation
-          </h2>
-          {docs.map((entry) => (
-            <Link
-              key={entry.slug}
-              to={`/docs/${entry.slug}/`}
-              onClick={handleSidebarNavigation}
-              className={`
-                block px-3 py-2 rounded-lg text-sm font-medium transition-colors
-                ${
-                  slug === entry.slug
-                    ? 'bg-primary/10 text-primary border-l-2 border-primary'
-                    : 'text-text-muted hover:text-white hover:bg-surface-light/50'
-                }
-              `}
-            >
-              {entry.meta.title}
-            </Link>
-          ))}
-        </nav>
-      </aside>
+  const group = docGroups.find((item) => item.slugs.includes(slug ?? ''))
+  const outline = activeDoc ? docOutline(activeDoc.content) : []
+  const index = orderedDocs.findIndex((doc) => doc.slug === slug)
+  const previous = orderedDocs[index - 1]
+  const next = orderedDocs[index + 1]
+  const navigation = <nav aria-label="Documentation chapters">{docGroups.map((item) => <div className="docs-nav-group" key={item.id}><p>{item.title}</p>{item.entries.map((doc) => <Link key={doc.slug} to={`/docs/${doc.slug}/`} aria-current={slug === doc.slug ? 'page' : undefined}>{docLabels[doc.slug] ?? doc.meta.title}</Link>)}</div>)}</nav>
+  const toc = <nav aria-label="On this page">{outline.map((heading) => <Link key={heading.id} to={{ hash: `#${heading.id}`, search: '' }}>{heading.title}</Link>)}</nav>
 
-      {/* Backdrop */}
-      {sidebarOpen && (
-        <div
-          className="fixed inset-0 z-30 bg-black/50 backdrop-blur-sm lg:hidden"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
-
-      {/* Content */}
-      <article className="flex-1 min-w-0 px-6 py-10 lg:px-12">
-        {DocContent ? (
-          <>
-            {activeDoc.meta.description && (
-              <p className="text-text-muted text-lg mb-8 border-l-4 border-primary pl-4 bg-primary/5 py-3 pr-4 rounded-r-lg">
-                {activeDoc.meta.description}
-              </p>
-            )}
-            <div ref={contentRef} className="prose prose-invert prose-headings:text-white prose-a:text-primary prose-a:no-underline hover:prose-a:underline prose-code:text-primary-light prose-pre:bg-[#1e293b] prose-pre:border prose-pre:border-gray-700/50 prose-pre:rounded-xl prose-blockquote:border-primary prose-th:text-left prose-img:rounded-xl max-w-none">
-              <DocsProvider>
-                <DocContent />
-              </DocsProvider>
-            </div>
-          </>
-        ) : slug ? (
-          <div className="text-center py-20">
-            <p className="text-text-muted text-lg">Document not found.</p>
-            <Link to="/docs/" className="text-primary hover:underline mt-4 inline-block">
-              ← Back to docs
-            </Link>
-          </div>
-        ) : (
-          <><h1 className="text-4xl font-bold mb-6">Transmute documentation</h1>
-          <p className="text-text-muted mb-8">Install Transmute, configure your instance, and automate file conversions.</p>
-          <div className="grid gap-4 sm:grid-cols-2">{docs.map((entry) => (
-            <Link key={entry.slug} to={`/docs/${entry.slug}/`} className="rounded-xl border border-gray-700 p-5 hover:border-primary">
-              <h2 className="text-lg font-semibold mb-2">{entry.meta.title}</h2>
-              <p className="text-text-muted text-sm">{entry.meta.description}</p>
-            </Link>
-          ))}</div></>
-        )}
-      </article>
-    </div>
-  )
+  return <div className="docs-page"><div className="site-container docs-shell">
+    <div className="docs-toolbar"><Breadcrumbs items={[{ label: 'Home', path: '/' }, { label: 'Docs', path: '/docs/' }, { label: activeDoc.meta.title, path: `/docs/${slug}/` }]} /><DocSearch /></div>
+    <>
+      <details className="docs-mobile-nav" key={slug}><summary>Browse documentation <FaChevronDown aria-hidden="true" /></summary>{navigation}</details>
+      <div className="docs-reader">
+        <aside className="docs-sidebar">{navigation}</aside>
+        <article className="docs-article" data-doc={slug}>
+          <header className="docs-article-header" id="docs-top"><span className="docs-kicker">{group?.title}</span><h1>{activeDoc.meta.title}</h1><p>{activeDoc.meta.description}</p></header>
+          {outline.length > 0 && <details className="docs-inline-toc"><summary>On this page <FaChevronDown aria-hidden="true" /></summary>{toc}</details>}
+          <div className="doc-prose" ref={contentRef}><DocsProvider>{DocContent && <DocContent />}</DocsProvider></div>
+          <div className="docs-article-footer"><a href={`https://github.com/transmute-app/transmute-app.github.io/blob/main/src/content/docs/${slug}.mdx`} target="_blank" rel="noopener noreferrer"><FaGithub aria-hidden="true" /> Edit this page on GitHub <FaArrowRight aria-hidden="true" /></a></div>
+          <nav className="docs-pagination" aria-label="Previous and next chapters">
+            {previous ? <Link to={`/docs/${previous.slug}/`}><span><FaArrowLeft aria-hidden="true" /> Previous</span><strong>{docLabels[previous.slug] ?? previous.meta.title}</strong></Link> : <span />}
+            {next && <Link to={`/docs/${next.slug}/`}><span>Next <FaArrowRight aria-hidden="true" /></span><strong>{docLabels[next.slug] ?? next.meta.title}</strong></Link>}
+          </nav>
+        </article>
+        {outline.length > 0 && <aside className="docs-toc"><p>On this page</p>{toc}<Link className="docs-back-top" to={{ hash: '#docs-top', search: '' }}>Back to top ↑</Link></aside>}
+      </div>
+    </>
+  </div></div>
 }

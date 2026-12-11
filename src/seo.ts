@@ -25,9 +25,9 @@ export const DOCS_METADATA: RouteMetadata = {
 }
 
 export const CONVERSIONS_METADATA: RouteMetadata = {
-  title: 'Supported Conversions',
+  title: 'Supported File Conversions — Browse Formats',
   description:
-    'Browse every file format conversion supported by Transmute — images, video, audio, documents, data, and diagrams.',
+    'Find supported file formats and conversion options in Transmute. Search images, video, audio, documents and data, then convert on your own instance.',
   path: '/conversions/',
 }
 

@@ -1,627 +1,151 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import {
-  FaLock,
-  FaBolt,
-  FaInfinity,
-  FaDocker,
-  FaGithub,
-  FaPalette,
-  FaArrowRight,
-  FaRightLeft,
-  FaYoutube,
-} from 'react-icons/fa6'
+import { FaArrowRight, FaArrowUpRightFromSquare, FaCheck, FaChevronDown, FaCode, FaCopy, FaDocker, FaGithub, FaLock, FaPalette, FaRightLeft, FaServer, FaSliders, FaYoutube } from 'react-icons/fa6'
 import { useSEO } from '../hooks/useSEO'
-import { HOME_METADATA } from '../seo.ts'
+import { HOME_METADATA } from '../seo'
+import catalogStats from '../data/catalogStats.json'
+import FormatIcon from '../components/FormatIcon'
+import '../components/home.css'
 
-const SCREENSHOTS_BASE_URL = `${import.meta.env.BASE_URL}screenshots/`
-
-const LazyYamlHighlighter = lazy(() =>
-  Promise.all([
-    import('react-syntax-highlighter/dist/esm/light'),
-    import('react-syntax-highlighter/dist/esm/languages/hljs/yaml'),
-    import('react-syntax-highlighter/dist/esm/styles/hljs/atom-one-dark'),
-  ]).then(([{ default: SyntaxHighlighter }, { default: yaml }, { default: atomOneDark }]) => {
-    SyntaxHighlighter.registerLanguage('yaml', yaml)
-    return {
-      default: ({ children }: { children: string }) => (
-        <SyntaxHighlighter
-          language="yaml"
-          style={atomOneDark}
-          customStyle={{ background: 'transparent', padding: 0, margin: 0, fontSize: '0.8rem' }}
-        >
-          {children}
-        </SyntaxHighlighter>
-      ),
-    }
-  }),
-)
-
-/* ------------------------------------------------------------------ */
-/*  Data                                                               */
-/* ------------------------------------------------------------------ */
+const previews = [
+  { label: 'Convert a batch', file: 'post-conversion.png', caption: 'A completed batch with separate outputs, quality settings, and downloads.', alt: 'Transmute workspace showing three completed conversions to MP4, APNG and MP3.' },
+  { label: 'Add files', file: 'workspace.png', caption: 'Drop in files or import a URL. Choose Convert or Compress before adding them.', alt: 'Transmute workspace with file upload, URL import, and Convert and Compress modes.' },
+  { label: 'File library', file: 'files.png', caption: 'Browse uploads and outputs, preview files, and download them again.', alt: 'Transmute file library with uploaded files, output files, and preview and download actions.' },
+  { label: 'Job history', file: 'jobs.png', caption: 'Check progress and return to completed conversion and compression jobs.', alt: 'Transmute Jobs page with conversion progress and completed results.' },
+]
 
 const themes = [
-  { name: 'Rubedo', type: 'Dark', default: true },
-  { name: 'Albedo', type: 'Light' },
-  { name: 'Citrinitas', type: 'Dark' },
-  { name: 'Aurora', type: 'Dark' },
-  { name: 'Viriditas', type: 'Dark' },
-  { name: 'Caelum', type: 'Light' },
-  { name: 'Nigredo', type: 'Dark' },
-  { name: 'Argentum', type: 'Light' },
+  { name: 'Rubedo', type: 'Dark', color: '#ef4444' },
+  { name: 'Citrinitas', type: 'Dark', color: '#fbbf24' },
+  { name: 'Viriditas', type: 'Dark', color: '#16a34a' },
+  { name: 'Nigredo', type: 'Dark', color: '#7c3aed' },
+  { name: 'Albedo', type: 'Light', color: '#cbd5e1' },
+  { name: 'Aurora', type: 'Light', color: '#ea580c' },
+  { name: 'Caelum', type: 'Light', color: '#0284c7' },
+  { name: 'Argentum', type: 'Light', color: '#8b7aa8' },
 ]
 
-const screenshots = [
-  {
-    label: 'Login',
-    url: `${SCREENSHOTS_BASE_URL}login.png`,
-  },
-  {
-    label: 'Workspace',
-    url: `${SCREENSHOTS_BASE_URL}workspace.png`,
-  },
-  {
-    label: 'Post-Conversion',
-    url: `${SCREENSHOTS_BASE_URL}post-conversion.png`,
-  },
-  {
-    label: 'Files',
-    url: `${SCREENSHOTS_BASE_URL}files.png`,
-  },
-  {
-    label: 'Jobs',
-    url: `${SCREENSHOTS_BASE_URL}jobs.png`,
-  },
-  {
-    label: 'Settings',
-    url: `${SCREENSHOTS_BASE_URL}settings.png`,
-  },
-  {
-    label: 'Account',
-    url: `${SCREENSHOTS_BASE_URL}account.png`,
-  },
-  {
-    label: 'User Management',
-    url: `${SCREENSHOTS_BASE_URL}user-management.png`,
-  },
-  {
-    label: 'Statistics',
-    url: `${SCREENSHOTS_BASE_URL}stats.png`,
-  },
+const installCommand = 'wget "https://raw.githubusercontent.com/transmute-app/transmute/refs/heads/main/docker-compose.yml"\ndocker compose up -d'
+
+function InstallLink({ label = 'Install with Docker' }: { label?: string }) {
+  return <Link to="/docs/getting-started/" className="home-button"><FaDocker aria-hidden="true" />{label}<FaArrowRight aria-hidden="true" /></Link>
+}
+
+function CopyInstall() {
+  const [status, setStatus] = useState('Copy commands')
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  useEffect(() => () => clearTimeout(timer.current), [])
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(installCommand)
+      setStatus('Copied')
+    } catch {
+      setStatus('Select the commands to copy')
+    }
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => setStatus('Copy commands'), 3000)
+  }
+  return <button type="button" aria-label={status} onClick={copy}><span aria-hidden="true">{status === 'Copied' ? <FaCheck /> : <FaCopy />}</span><span role="status">{status}</span></button>
+}
+
+const sampleFiles = [
+  { name: 'photo', extension: 'png', category: 'Image', outputs: ['webp', 'jpeg', 'avif'] },
+  { name: 'report', extension: 'docx', category: 'Document', outputs: ['pdf', 'html', 'txt'] },
+  { name: 'clip', extension: 'mov', category: 'Video', outputs: ['mp4', 'webm', 'gif'] },
 ]
 
-function PikaPodsLogo({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 383.39 169.27"
-      aria-hidden="true"
-      className={className}
-      fill="currentColor"
-    >
-      <path d="M383.39,161c-2.83,6.42-7.81,8.33-14.68,8.32q-155.86-.21-311.74-.1c-27.27,0-49.44-17.67-55.6-44.24C-5.79,94.08,15.88,62.26,47.24,57.65a74.42,74.42,0,0,1,8.17-.71c6.93-.25,12-4.95,12.08-11.22S62.28,34.47,55.13,34.45c-14.22-.05-28.44,0-42.66,0C5.12,34.42.19,30,.15,23.31S5,12,12.28,12C27,12,41.72,12,56.44,12c18.28.08,33.32,14.85,33.5,32.81.19,19-14.17,34.06-32.93,34.51-18.36.45-31.76,12.1-34.12,30.26a33,33,0,0,0,30.59,36.8c12.12,1,24.39.18,36.78.18,4.92-46.53,26.36-83.33,65-109.73,22.36-15.3,47.34-23.26,74.23-24.66-1.2,5.44-2.7,10.59-3.41,15.84-4,30.06,18.3,58.48,48.51,61.94a38.2,38.2,0,0,0,8.18.46A11.31,11.31,0,0,0,292.79,78.9c-.33-6.06-5.17-10.52-11.73-10.78-13.69-.54-23.72-7-29.84-19.13C245,36.65,247.44,21.68,257,11.07a33.11,33.11,0,0,1,35.48-9.23A35.2,35.2,0,0,1,315.33,32.4a6.1,6.1,0,0,0,2.4,4c33.18,22.94,54.39,53.9,62.8,93.44,1.19,5.58,1.92,11.25,2.86,16.88ZM326.48,101.8A11.22,11.22,0,1,0,315.29,113,11.54,11.54,0,0,0,326.48,101.8Z" />
-    </svg>
-  )
+function BatchPreview() {
+  const [outputs, setOutputs] = useState(sampleFiles.map((file) => file.outputs[0]))
+  return <div className="home-batch-scene">
+    <div className="home-batch">
+      <div className="home-batch-bar">
+        <span><img src="/icons/beaker-red-bg.png" width="26" height="26" alt="" /> Transmute</span>
+        <span className="home-instance"><i /> Your instance</span>
+      </div>
+      <div className="home-batch-body">
+        <div className="home-batch-title"><span>Example batch</span><span>3 files</span></div>
+        <div className="home-batch-columns" aria-hidden="true"><span>Input file</span><span>Output format</span></div>
+        {sampleFiles.map((file, index) => <div className="home-batch-file" key={file.name} data-category={file.category}>
+          <span className="home-batch-icon"><FormatIcon category={file.category} /></span>
+          <span className="home-batch-filename">{file.name}<span>.{file.extension}</span></span>
+          <FaArrowRight className="home-batch-arrow" aria-hidden="true" />
+          <span className="home-batch-select"><select aria-label={`Output format for ${file.name}.${file.extension}`} value={outputs[index]} onChange={(event) => setOutputs((current) => current.map((value, position) => position === index ? event.target.value : value))}>
+            {file.outputs.map((format) => <option key={format} value={format}>{format.toUpperCase()}</option>)}
+          </select><FaChevronDown aria-hidden="true" /></span>
+        </div>)}
+        <div className="home-batch-result" aria-live="polite"><FaRightLeft aria-hidden="true" /><span>{sampleFiles.map((file, index) => `${file.name}.${outputs[index]}`).join(' · ')}</span></div>
+      </div>
+      <div className="home-batch-footer"><span><FaSliders aria-hidden="true" /> A format for each file</span><a href="#workspace-preview">See the app <FaArrowRight aria-hidden="true" /></a></div>
+    </div>
+    <p className="home-batch-caption">Different files. Different outputs. One batch.</p>
+  </div>
 }
 
 export default function Home() {
-  const [dockerCompose, setDockerCompose] = useState<string | null>(null)
-  const [dockerComposeLoading, setDockerComposeLoading] = useState(true)
-  const [copied, setCopied] = useState(false)
-  const [activeScreenshot, setActiveScreenshot] = useState(0)
+  useSEO(HOME_METADATA)
+  const [activePreview, setActivePreview] = useState(0)
+  const [activeTheme, setActiveTheme] = useState(0)
+  const preview = previews[activePreview]
+  const theme = themes[activeTheme]
 
-  useSEO({
-    title: HOME_METADATA.title,
-    description: HOME_METADATA.description,
-    path: HOME_METADATA.path,
-  })
-
-  const handleCopy = () => {
-    if (dockerCompose) {
-      navigator.clipboard.writeText(dockerCompose)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    }
-  }
-
-  useEffect(() => {
-    fetch('https://raw.githubusercontent.com/transmute-app/transmute/refs/heads/main/docker-compose.yml')
-      .then((res) => res.text())
-      .then((text) => { setDockerCompose(text); setDockerComposeLoading(false) })
-      .catch(() => { setDockerCompose(null); setDockerComposeLoading(false) })
-  }, [])
-
-  return (
-    <>
-      {/* ────────────── Hero ────────────── */}
-      <section className="relative overflow-hidden bg-surface-dark bg-grid">
-        {/* Spotlight */}
-        <div className="absolute inset-0 bg-spotlight pointer-events-none" />
-
-        <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-28 sm:pt-20 sm:pb-36 text-center">
-          <div className="flex justify-center mb-8">
-            <div className="relative">
-              <img
-                src={`${import.meta.env.BASE_URL}icons/beaker-red-bg.png`}
-                alt="Transmute: self-hosted file converter logo"
-                className="h-24 w-24 sm:h-28 sm:w-28 drop-shadow-2xl"
-                width={112}
-                height={112}
-              />
-              <div className="absolute -inset-4 bg-primary/10 rounded-full blur-2xl animate-pulse-slow" />
-            </div>
-          </div>
-
-          <h1 className="text-5xl sm:text-7xl font-extrabold tracking-tight mb-4">
-            The <span className="gradient-text">Self-Hosted</span>{' '}
-            File Converter
-          </h1>
-
-          <p className="text-sm sm:text-base uppercase tracking-[0.25em] text-text-muted/60 font-medium mb-10">
-            Convert, compress, stay in control.
-          </p>
-
-          <p className="text-lg sm:text-xl text-text-muted max-w-3xl mx-auto mb-10 leading-relaxed">
-            Transmute is an open-source, self-hosted file converter and compressor that handles
-            images, video, audio, data, documents, models, and more; all on your own hardware.
-            <span className="block mt-2 text-text-muted/80">Self-host with Docker. Keep control of your files. No watermarks.</span>
-          </p>
-
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link
-              to="/docs/getting-started/"
-              className="inline-flex min-w-[18rem] items-center justify-center gap-3 px-8 py-3.5 rounded-xl bg-primary text-white font-semibold hover:bg-primary-dark transition-all shadow-lg shadow-primary/25 hover:shadow-primary/40 hover:-translate-y-0.5"
-            >
-              <FaDocker className="h-5 w-5 shrink-0" />
-              <span className="flex flex-col items-start text-left leading-tight">
-                <span>Host on Your Hardware</span>
-              </span>
-            </Link>
-            <a
-              href="https://www.pikapods.com/pods?run=transmute"
-              target="_blank"
-              className="relative inline-flex min-w-[18rem] items-center justify-center gap-3 px-8 py-3.5 rounded-xl border border-[#43A047] bg-[#43A047] text-white font-semibold hover:bg-[#388E3C] hover:border-[#388E3C] transition-all shadow-lg shadow-[#43A047]/25 hover:shadow-[#43A047]/40 hover:-translate-y-0.5"
-            >
-              <PikaPodsLogo className="h-3.5 w-auto shrink-0" />
-              <span className="flex flex-col items-start text-left leading-tight">
-                <span>Host on PikaPods</span>
-              </span>
-            </a>
-          </div>
+  return <div className="home-page"><div className="site-container">
+    <section className="home-hero" aria-labelledby="home-heading">
+      <div className="home-hero-layout">
+        <div className="home-hero-copy">
+          <span className="home-eyebrow">Open source · Self-hosted</span>
+          <h1 id="home-heading">Your self-hosted <em>file converter.</em></h1>
+          <p className="home-hero-description">Images, documents, video, audio. Convert and compress them in one workspace, on a server you control.</p>
+          <div className="home-actions"><InstallLink /><a className="home-secondary-button" href="https://www.pikapods.com/pods?run=transmute"><FaServer aria-hidden="true" /><span>Host on PikaPods<small>Managed hosting</small></span></a></div>
+          <div className="home-hero-proof"><span><FaCheck aria-hidden="true" /> No conversion credits</span><span><FaCheck aria-hidden="true" /> No watermarks</span></div>
         </div>
+        <BatchPreview />
+      </div>
+      <div className="home-capabilities">
+        <div><FaRightLeft aria-hidden="true" /><h2>Mix formats in one batch.</h2><p>Choose each file’s output and quality, then run them together.</p></div>
+        <div><FaSliders aria-hidden="true" /><h2>Keep the format. Reduce the size.</h2><p>Dedicated compression for images, PDFs, audio, video, and GIFs.</p></div>
+        <div><FaCheck aria-hidden="true" /><h2>Set it once. Use it again.</h2><p>Save your usual formats and quality levels as defaults.</p></div>
+      </div>
+    </section>
 
-        {/* Bottom divider */}
-        <div className="divider-gradient h-px" />
-      </section>
+    <section className="home-workspace" aria-labelledby="home-workspace-heading" id="workspace-preview">
+      <div className="home-section-heading"><div><span className="home-eyebrow">Inside Transmute</span><h2 id="home-workspace-heading">From upload to download.</h2></div><a href="https://www.youtube.com/watch?v=wCa7I_UfpUs" target="_blank" rel="noopener noreferrer" className="home-text-link"><FaYoutube aria-hidden="true" /> Watch the demo <FaArrowUpRightFromSquare aria-hidden="true" /></a></div>
+      <div className="home-product">
+        <div className="home-product-toolbar"><div className="home-preview-controls" role="group" aria-label="Product screenshots">{previews.map((item, index) => <button type="button" aria-pressed={activePreview === index} aria-controls="home-preview-image" key={item.file} onClick={() => setActivePreview(index)}>{item.label}</button>)}</div><span className="home-gallery-label">Actual product screenshots</span></div>
+        <figure>{activePreview === 0 && <div className="home-preview-scroll-note">Swipe to explore the screenshot <FaArrowRight aria-hidden="true" /></div>}<div className="home-preview-viewport" tabIndex={activePreview === 0 ? 0 : undefined} role="region" aria-label="Product screenshot"><a className={`home-preview-image${activePreview === 0 ? ' home-preview-image--batch' : ''}`} href={`/screenshots/${preview.file}`} target="_blank" rel="noopener noreferrer" aria-label={`Open full-size screenshot: ${preview.label}`}><img id="home-preview-image" src={`/screenshots/previews/${preview.file.replace('.png', '')}-1440.webp`} srcSet={[1440, 2940].map((width) => `/screenshots/previews/${preview.file.replace('.png', '')}-${width}.webp ${width}w`).join(', ')} sizes={activePreview === 0 ? '(max-width: 760px) 1080px, (max-width: 1152px) calc(150vw - 96px), 1632px' : '(max-width: 640px) calc(100vw - 32px), (max-width: 1024px) calc(100vw - 48px), (max-width: 1152px) calc(100vw - 64px), 1088px'} alt={preview.alt} width="2940" height="1620" loading="lazy" /></a></div><figcaption><span aria-live="polite">{preview.caption}</span><span>Screenshot <FaArrowUpRightFromSquare aria-hidden="true" /></span></figcaption></figure>
+      </div>
 
-      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <h2 className="text-2xl font-bold mb-3">Find your conversion workflow</h2>
-        <p className="text-text-muted mb-6">Practical guides for stickers, ebooks, datasets and comic archives.</p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {[['tgs', 'TGS stickers to GIF & WebP'], ['kepub', 'EPUB ↔ KEPUB for Kobo'], ['sav', 'SPSS SAV to CSV & Excel'], ['dta', 'Stata DTA to CSV & Excel'], ['cbz', 'ZIP to CBZ & comic PDFs'], ['blp', 'BLP textures to PNG']].map(([id, label]) => <Link key={id} to={`/conversions/${id}/`} className="rounded-xl border border-gray-700/60 bg-surface-light/30 p-4 hover:border-primary text-text">{label} <span aria-hidden="true">→</span></Link>)}
-        </div>
-      </section>
+    </section>
 
-      {/* ────────────── Screenshots ────────────── */}
-      <section className="py-20 sm:py-28 bg-surface-dark">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl sm:text-4xl font-bold mb-3">See the Self-Hosted File Converter in Action</h2>
-            <p className="text-text-muted max-w-2xl mx-auto">
-              A clean, modern interface designed for efficiency. Upload, convert, download, that's it.
-            </p>
-            <a
-              href="https://www.youtube.com/watch?v=wCa7I_UfpUs"
-              target="_blank"
-              rel="noopener"
-              className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-gray-700 text-text-muted font-semibold hover:text-white hover:border-gray-500 transition-all hover:-translate-y-0.5"
-            >
-              <FaYoutube className="h-5 w-5 text-red-500" />
-              Watch the Video Demo
-            </a>
-          </div>
+    <section className="home-formats" aria-labelledby="home-formats-heading"><div><span className="home-eyebrow">Supported formats</span><h2 id="home-formats-heading">{catalogStats.formats} formats. <br />{catalogStats.conversions.toLocaleString('en-US')} conversion paths.</h2><p>From everyday images and documents to video, audio, data, and 3D models.</p><Link to="/conversions/" className="home-text-link">Find your format <FaArrowRight aria-hidden="true" /></Link></div><div className="home-format-samples">{[
+      { category: 'Image', label: 'Images', formats: ['png', 'jpeg', 'webp'] },
+      { category: 'Video', label: 'Video', formats: ['mp4', 'webm', 'mkv'] },
+      { category: 'Audio', label: 'Audio', formats: ['mp3', 'flac', 'wav'] },
+      { category: 'Document', label: 'Documents', formats: ['pdf', 'docx', 'txt'] },
+      { category: 'Data', label: 'Data', formats: ['csv', 'json', 'xlsx'] },
+      { category: 'Model', label: '3D models', formats: ['stl', 'obj', 'glb'] },
+    ].map((group) => <div key={group.label} data-category={group.category}><FormatIcon category={group.category} /><div><h3>{group.label}</h3><div>{group.formats.map((id) => <Link key={id} to={`/conversions/${id}/`}>{id.toUpperCase()}</Link>)}</div></div></div>)}</div></section>
 
-          {/* Tab buttons */}
-          <div className="mb-8 overflow-x-auto pb-2 scrollbar-hide">
-            <div className="flex w-max min-w-full justify-start gap-2 sm:justify-center">
-              {screenshots.map((s, i) => (
-                <button
-                  key={s.label}
-                  onClick={() => setActiveScreenshot(i)}
-                  className={`whitespace-nowrap px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                    i === activeScreenshot
-                      ? 'bg-primary/15 text-primary border border-primary/30'
-                      : 'text-text-muted hover:text-white border border-transparent hover:border-gray-700'
-                  }`}
-                >
-                  {s.label}
-                </button>
-              ))}
-            </div>
-          </div>
+    <section className="home-control" aria-labelledby="home-control-heading">
+      <div className="home-automation-copy">
+        <span className="home-eyebrow"><FaCode aria-hidden="true" /> REST API</span>
+        <h2 id="home-control-heading">Put repeat jobs<br /> on autopilot.</h2>
+        <p>The same conversion engine, without the clicking. Connect your scripts with an API key and make file conversion part of your workflow.</p>
+        <Link to="/docs/api-reference/" className="home-text-link">Explore the API <FaArrowRight aria-hidden="true" /></Link>
+      </div>
+      <div className="home-api">
+        <ol className="home-api-flow" aria-label="API conversion workflow"><li><span>01</span> Upload</li><li><span>02</span> Convert</li><li><span>03</span> Download</li></ol>
+        <div className="home-api-example" aria-label="Example conversion request after uploading a file"><div><span>POST</span><code>/api/conversions</code><small>After uploading</small></div><pre><code>{'{\n  '}<span>"id"</span>{': "<uploaded-file-id>",\n  '}<span>"output_format"</span>{': "webp",\n  '}<span>"quality"</span>{': "medium"\n}'}</code></pre></div>
+        <p className="home-api-note">API key authentication · OpenAPI documentation</p>
+      </div>
+      <div className="home-team"><span className="home-team-icon"><FaLock aria-hidden="true" /></span><div><h3>Your server. Everyone’s own workspace.</h3><p>Give each person their own files, jobs, and preferences. Use local accounts or connect your existing OIDC sign-in.</p></div><Link to="/docs/oidc/" className="home-text-link">Set up sign-in <FaArrowRight aria-hidden="true" /></Link></div>
+    </section>
 
-          {/* Screenshot display */}
-          <div className="relative rounded-2xl border border-gray-700/50 overflow-hidden glow-red-sm bg-surface-light">
-            <div className="flex items-center gap-2 px-4 py-3 border-b border-gray-700/50 bg-surface-dark/60">
-              <div className="w-3 h-3 rounded-full bg-red-500/60" />
-              <div className="w-3 h-3 rounded-full bg-yellow-500/60" />
-              <div className="w-3 h-3 rounded-full bg-green-500/60" />
-              <span className="ml-3 text-xs text-text-muted font-mono">localhost:3313</span>
-            </div>
-            <div className="aspect-[16/9]">
-              <img
-                src={screenshots[activeScreenshot].url}
-                alt={screenshots[activeScreenshot].label}
-                className="w-full h-full object-cover"
-                width={1920}
-                height={1080}
-                loading="lazy"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
+    <section className="home-themes" aria-labelledby="home-themes-heading"><div><span className="home-eyebrow"><FaPalette aria-hidden="true" /> Make it yours</span><h2 id="home-themes-heading">Dark, light, or your own colors.</h2><p>Eight built-in themes, plus custom themes your administrator can create for everyone.</p><div className="home-theme-controls" role="group" aria-label="Preview a theme">{themes.map((item, index) => <button type="button" key={item.name} onClick={() => setActiveTheme(index)} aria-pressed={activeTheme === index} aria-label={`Preview ${item.name} theme`} title={`${item.name} · ${item.type}`}><span style={{ background: item.color }} /><span className="sr-only">{item.name}</span></button>)}</div><p className="home-theme-name" aria-live="polite"><strong>{theme.name}</strong><span>{theme.type} theme</span></p><Link to="/docs/themes/" className="home-text-link">Explore themes <FaArrowRight aria-hidden="true" /></Link></div><a className="home-theme-image" href={`/screenshots/${theme.name.toLowerCase()}.png`} target="_blank" rel="noopener noreferrer" aria-label={`Open full-size ${theme.name} theme screenshot`}><img src={`/screenshots/previews/${theme.name.toLowerCase()}-640.webp`} srcSet={[640, 1280].map((width) => `/screenshots/previews/${theme.name.toLowerCase()}-${width}.webp ${width}w`).join(', ')} sizes="(max-width: 760px) calc(100vw - 32px), (max-width: 1152px) 50vw, 600px" alt={`Transmute with the ${theme.name} ${theme.type.toLowerCase()} theme.`} width="2940" height="1620" loading="lazy" /><span>{theme.name}<FaArrowUpRightFromSquare aria-hidden="true" /></span></a></section>
 
-      <div className="divider-gradient h-px" />
+    <section className="home-compare" aria-labelledby="home-compare-heading"><div><h2 id="home-compare-heading">Considering another converter?</h2><p>Compare hosting, batch controls, sign-in, and automation.</p></div><div><Link to="/compare/cloudconvert/"><span>Transmute vs <strong>CloudConvert</strong></span><FaArrowRight aria-hidden="true" /></Link><Link to="/compare/convertx/"><span>Transmute vs <strong>ConvertX</strong></span><FaArrowRight aria-hidden="true" /></Link></div></section>
 
-      {/* ────────────── Supported Conversions ────────────── */}
-      <section className="py-20 sm:py-28 bg-surface-dark bg-grid relative">
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-surface-dark/50 to-transparent pointer-events-none" />
-        <div className="relative max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary mb-4 tracking-wide uppercase">
-            Format Support
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-bold mb-4">
-            Supported Conversions
-          </h2>
-          <p className="text-text-muted max-w-xl mx-auto mb-6">
-            Powered by FFmpeg, Pillow, Pandoc, and more, Transmute converts images, video, documents, 3D models, fonts, and many other formats.
-          </p>
+    <section className="home-install" id="install" aria-labelledby="home-install-heading"><div><span className="home-feature-icon"><FaDocker aria-hidden="true" /></span><h2 id="home-install-heading">Start with Docker Compose.</h2><p>With Docker and Compose installed, run these commands from an empty folder on your server.</p><p>Open <code>http://localhost:3313</code> if Docker is running on this computer. For a remote server, use its address with port <code>3313</code> instead. Create your first administrator account to get started.</p><InstallLink label="Full installation guide" /><a href="https://www.pikapods.com/pods?run=transmute" className="home-text-link">Prefer managed hosting? Use PikaPods <FaArrowRight aria-hidden="true" /></a></div><div className="home-install-code"><div className="home-code-bar"><span>Terminal</span><CopyInstall /></div><pre tabIndex={0} aria-label="Docker Compose installation commands"><code>{installCommand}</code></pre><div className="home-install-note"><FaServer aria-hidden="true" /><span>The Compose file includes persistent storage and exposes port 3313.</span></div></div></section>
 
-          <div className="flex flex-wrap justify-center gap-2 mb-10">
-            {[
-              'Image', 'Video', 'Audio', 'Document', 'Data', 'Diagrams', '3D Models', 'Fonts', 'Subtitles'
-            ].map((cat) => (
-              <span
-                key={cat}
-                className="px-3 py-1.5 rounded-lg text-sm font-medium bg-surface-light/50 border border-gray-700/50 text-text-muted"
-              >
-                {cat}
-              </span>
-            ))}
-          </div>
-
-          <Link
-            to="/conversions/"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-white font-semibold hover:bg-primary-dark transition-all shadow-lg shadow-primary/25 hover:shadow-primary/40 hover:-translate-y-0.5"
-          >
-            <FaRightLeft className="h-4 w-4" />
-            Browse All Conversions
-          </Link>
-        </div>
-      </section>
-
-      <div className="divider-gradient h-px" />
-
-      {/* ────────────── Compression ────────────── */}
-      <section className="py-20 sm:py-28 bg-surface-dark">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
-            <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary mb-4 tracking-wide uppercase">
-              New in v2.0
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-bold mb-3">
-              Now with File Compression
-            </h2>
-            <p className="text-text-muted max-w-2xl mx-auto">
-              Transmute doesn't just convert between formats, it can shrink your files too. Make
-              images, PDFs, audio, video, and GIFs smaller while keeping them in the same format.
-              Pick a compression level to strike the right balance between quality and size, all
-              running privately on your own hardware.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap justify-center gap-2">
-            {['Images', 'PDF', 'Audio', 'Video'].map((cat) => (
-              <span
-                key={cat}
-                className="px-3 py-1.5 rounded-lg text-sm font-medium bg-surface-light/50 border border-gray-700/50 text-text-muted"
-              >
-                {cat}
-              </span>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <div className="divider-gradient h-px" />
-
-      {/* ────────────── Why Transmute ────────────── */}
-      <section className="py-20 sm:py-28 bg-surface-dark">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-14">
-            <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary mb-4 tracking-wide uppercase">
-              Why Self-Host?
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-bold mb-3">
-              Why Use a Self-Hosted File Converter?
-            </h2>
-            <p className="text-text-muted max-w-xl mx-auto">
-              Stop uploading sensitive files to random websites. Take full control of your file conversions.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {[
-              {
-                icon: FaLock,
-                title: 'Your Infrastructure',
-                desc: 'Process files on your own instance. Choose where it runs and who can access it, whether on your hardware or a hosting provider.',
-              },
-              {
-                icon: FaBolt,
-                title: 'Fast & Simple',
-                desc: 'Clean REST API powered by FastAPI. Beautiful web UI for drag-and-drop conversions. Upload a file, pick your format, get your result.',
-              },
-              {
-                icon: FaInfinity,
-                title: 'No Per-Conversion Fees',
-                desc: 'Free software with no watermarks or paid feature tiers. Your hardware, storage and deployment settings determine practical limits.',
-              },
-            ].map((item) => {
-              const Icon = item.icon
-              return (
-                <div key={item.title} className="card-hover rounded-2xl p-8 border border-gray-700/50 bg-surface-light/30 text-center">
-                  <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary/10 text-primary mb-5">
-                    <Icon className="h-6 w-6" />
-                  </div>
-                  <h3 className="font-semibold text-xl mb-3">{item.title}</h3>
-                  <p className="text-sm text-text-muted leading-relaxed">{item.desc}</p>
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      </section>
-
-      <div className="divider-gradient h-px" />
-
-      {/* ────────────── OIDC / SSO ────────────── */}
-      <section className="py-20 sm:py-24 bg-surface-dark bg-grid relative">
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-surface-dark/50 to-transparent pointer-events-none" />
-        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-14">
-            <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary mb-4 tracking-wide uppercase">
-              Access Control
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-bold mb-3">
-              OIDC / SSO Integration
-            </h2>
-            <p className="text-text-muted max-w-2xl mx-auto">
-              Let users sign in to Transmute with Authentik, Authelia, or any OpenID Connect provider instead of managing separate local credentials.
-            </p>
-          </div>
-
-          <div className="text-center">
-            <Link
-              to="/docs/oidc/"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-white font-semibold hover:bg-primary-dark transition-all shadow-lg shadow-primary/25 hover:shadow-primary/40 hover:-translate-y-0.5"
-            >
-              Read the OIDC Docs
-              <FaArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      <div className="divider-gradient h-px" />
-
-      {/* ────────────── Comparison Table ────────────── */}
-      <section className="py-20 sm:py-28 bg-surface-dark bg-grid relative">
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-surface-dark/50 to-transparent pointer-events-none" />
-        <div className="relative max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-14">
-            <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary mb-4 tracking-wide uppercase">
-              Comparison
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-bold mb-3">
-              What Does Transmute Replace?
-            </h2>
-            <p className="text-text-muted max-w-xl mx-auto">
-              These are great services, but Transmute gives you a feature rich, self-hosted option with full control over your files, workflows, and deployment.
-            </p>
-          </div>
-
-          <div className="grid sm:grid-cols-2 gap-4">
-            <Link to="/compare/convertx/" className="rounded-xl border border-gray-700 p-6 hover:border-primary"><h3 className="text-xl font-semibold mb-3">Transmute vs ConvertX</h3><p className="text-text-muted">Compare two self-hosted converters by workflow, formats and deployment.</p></Link>
-            <Link to="/compare/cloudconvert/" className="rounded-xl border border-gray-700 p-6 hover:border-primary"><h3 className="text-xl font-semibold mb-3">A self-hosted CloudConvert alternative</h3><p className="text-text-muted">Understand the tradeoffs between running your own converter and a hosted service.</p></Link>
-          </div>
-        </div>
-      </section>
-
-      <div className="divider-gradient h-px" />
-
-      {/* ────────────── Themes ────────────── */}
-      <section className="py-20 sm:py-28 bg-surface-dark">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-14">
-            <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary mb-4 tracking-wide uppercase">
-              Personalization
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-bold mb-3">
-              Built-in Themes
-            </h2>
-            <p className="text-text-muted max-w-xl mx-auto">
-              Choose from seven carefully crafted themes. Switch between dark and light modes to match your setup. Admins can also create custom color themes that everyone can use.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-            {themes.map((t) => (
-              <div
-                key={t.name}
-                className="card-hover rounded-xl overflow-hidden border border-gray-700/50 bg-surface-light/30"
-              >
-                <img
-                  src={`${SCREENSHOTS_BASE_URL}${t.name.toLowerCase()}.png`}
-                  alt={`${t.name} theme`}
-                  className="w-full aspect-video object-cover object-top"
-                  width={1920}
-                  height={1080}
-                  loading="lazy"
-                />
-                <div className="px-4 py-3 flex items-center justify-between">
-                  <span className="text-sm font-medium">{t.name}</span>
-                  <span className="text-xs text-text-muted">{t.type}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <div className="divider-gradient h-px" />
-
-      {/* ────────────── Quickstart ────────────── */}
-      <section className="py-20 sm:py-28 bg-surface-dark bg-grid relative">
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-surface-dark/50 to-transparent pointer-events-none" />
-        <div className="relative max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-10">
-            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-primary/10 text-primary mb-5">
-              <FaDocker className="h-7 w-7" />
-            </div>
-            <h2 className="text-3xl sm:text-4xl font-bold mb-3">
-              Quickstart
-            </h2>
-            <p className="text-text-muted max-w-md mx-auto">
-              Deploy in seconds with Docker Compose. One command, fully running.
-            </p>
-          </div>
-
-          {/* One-liner */}
-          <div className="mb-6 rounded-xl border border-gray-700/50 bg-surface-light/40 px-5 py-4 font-mono text-sm overflow-x-auto">
-            <span className="text-text-muted select-none">$ </span>
-            <span className="text-primary-light">wget</span>{' '}
-            <span className="text-text-muted">"https://raw.githubusercontent.com/transmute-app/transmute/refs/heads/main/docker-compose.yml"</span>{' '}
-            <span className="text-text-muted">&&</span>{' '}
-            <span className="text-primary-light">docker compose up -d</span>
-          </div>
-
-          {/* Full compose file */}
-          <div className="relative rounded-2xl border border-gray-700/50 bg-surface-light/30 overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-3 border-b border-gray-700/50 bg-surface-dark/40">
-              <span className="text-xs text-text-muted font-mono">docker-compose.yml</span>
-              {!dockerComposeLoading && dockerCompose !== null && (
-                <button
-                  onClick={handleCopy}
-                  className="px-3 py-1 rounded-md text-xs font-semibold bg-gray-700 hover:bg-gray-600 text-text-muted hover:text-white transition-colors"
-                >
-                  {copied ? 'Copied!' : 'Copy'}
-                </button>
-              )}
-            </div>
-            <div className="px-5 py-4 overflow-x-auto max-h-80">
-              {dockerComposeLoading ? (
-                <div className="flex items-center gap-2 text-sm text-text-muted font-mono py-4">
-                  <div className="h-4 w-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-                  Loading…
-                </div>
-              ) : dockerCompose !== null ? (
-                <Suspense fallback={<pre className="text-xs text-text-muted font-mono whitespace-pre-wrap">{dockerCompose}</pre>}>
-                  <LazyYamlHighlighter>{dockerCompose}</LazyYamlHighlighter>
-                </Suspense>
-              ) : (
-                <span className="text-sm text-red-400 font-mono">Failed to load docker-compose.yml</span>
-              )}
-            </div>
-          </div>
-
-          <p className="text-center text-sm text-text-muted mt-6">
-            Then open{' '}
-            <code className="text-primary-light bg-surface-light px-1.5 py-0.5 rounded text-xs">
-              http://localhost:3313
-            </code>{' '}
-            in your browser.
-          </p>
-        </div>
-      </section>
-
-      <div className="divider-gradient h-px" />
-
-      {/* ────────────── API Docs ────────────── */}
-      <section className="py-20 sm:py-24 bg-surface-dark">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl sm:text-4xl font-bold mb-3">
-            Full API Access
-          </h2>
-          <p className="text-text-muted max-w-lg mx-auto mb-8 leading-relaxed">
-            Every conversion available through the UI is also available via a REST API.
-            ReDocly formatted docs are served at{' '}
-            <code className="text-primary-light bg-surface-light px-1.5 py-0.5 rounded text-xs">/api/docs</code>{' '}
-            when the app is running.
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-4">
-            <a
-              href="https://github.com/transmute-app/openapi-specifications/blob/main/openapi.json"
-              target="_blank"
-              rel="noopener"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-gray-700 text-text-muted font-semibold hover:text-white hover:border-gray-500 transition-all hover:-translate-y-0.5"
-            >
-              OpenAPI Specs
-              <FaArrowRight className="h-3.5 w-3.5" />
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <div className="divider-gradient h-px" />
-
-      {/* ────────────── CTA / Contribute ────────────── */}
-      <section className="py-20 sm:py-28 bg-surface-dark bg-grid relative">
-        <div className="absolute inset-0 bg-spotlight pointer-events-none" />
-        <div className="relative max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl sm:text-4xl font-bold mb-4">
-            Open Source & Community Driven
-          </h2>
-          <p className="text-text-muted max-w-lg mx-auto mb-10 leading-relaxed">
-            Transmute is an MIT-licensed, open-source self-hosted file converter built in the open. Star the repo to stay updated, open an issue
-            to request features, or jump in and contribute code.
-          </p>
-
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <a
-              href="https://github.com/transmute-app/transmute"
-              target="_blank"
-              rel="noopener"
-              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-primary text-white font-semibold hover:bg-primary-dark transition-all shadow-lg shadow-primary/25 hover:shadow-primary/40 hover:-translate-y-0.5"
-            >
-              <FaGithub className="h-5 w-5" />
-              Star on GitHub
-            </a>
-            <a
-              href="https://github.com/transmute-app/transmute/issues"
-              target="_blank"
-              rel="noopener"
-              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl border border-gray-700 text-text-muted font-semibold hover:text-white hover:border-gray-500 transition-all hover:-translate-y-0.5"
-            >
-              <FaPalette className="h-4 w-4" />
-              Request a Feature
-            </a>
-          </div>
-
-          {/* Contributors shoutout */}
-          <p className="text-xs text-text-muted mt-10">
-            Built by{' '}
-            <a href="https://github.com/chase-roohms" target="_blank" rel="noopener" className="text-primary hover:underline">
-              chase-roohms
-            </a>{' '}
-            and{' '}
-            <a href="https://github.com/transmute-app/transmute/graphs/contributors" target="_blank" rel="noopener" className="text-primary hover:underline">
-              contributors
-            </a>
-          </p>
-        </div>
-      </section>
-    </>
-  )
+    <div className="home-open-source"><p>MIT licensed. Built by <a href="https://github.com/chase-roohms" target="_blank" rel="noopener noreferrer">chase-roohms</a> and <a href="https://github.com/transmute-app/transmute/graphs/contributors" target="_blank" rel="noopener noreferrer">contributors</a>.</p><a href="https://github.com/transmute-app/transmute" target="_blank" rel="noopener noreferrer"><FaGithub aria-hidden="true" /> View the source <FaArrowRight aria-hidden="true" /></a></div>
+  </div></div>
 }

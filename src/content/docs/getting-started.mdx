@@ -1,55 +1,85 @@
 ---
 title: Getting Started
-description: How to install and run Transmute for the first time.
+description: Install Transmute with Docker Compose, create your account, and start converting files on your own server.
 order: 1
 ---
 
 # Getting Started
 
-Transmute is a self-hosted file converter. Follow the steps below to get up and running.
+Transmute runs on your server and opens in your browser. Docker Compose is the quickest way to get a working instance, with persistent storage already configured.
 
 ## Prerequisites
 
-- [Docker](https://docs.docker.com/get-docker/) and Docker Compose installed on your machine.
+You’ll need [Docker and Docker Compose](https://docs.docker.com/get-docker/) installed on the machine that will run Transmute. Run the commands below in a terminal on that machine.
 
 ## Quick Start
 
-> **Warning:** Think carefully before exposing Transmute to the public internet. Transmute includes built-in [authentication and per-user data isolation](/docs/authentication), but is designed for trusted networks. If you expose it beyond your LAN, place it behind a reverse proxy with TLS and rate limiting. The maintainers are not responsible for security issues arising from your deployment configuration.
+### 1. Download the Compose file
 
-Download the compose file and start the stack with a single command:
+Create a folder for your installation and download the project’s Compose file:
 
 ```bash
-wget "https://raw.githubusercontent.com/transmute-app/transmute/refs/heads/main/docker-compose.yml" && docker compose up -d
+mkdir transmute
+cd transmute
+wget "https://raw.githubusercontent.com/transmute-app/transmute/refs/heads/main/docker-compose.yml"
 ```
 
-Then open [http://localhost:3313](http://localhost:3313) in your browser.
+The file uses the `latest` image, exposes port `3313`, and stores application data in a named Docker volume mounted at `/app/data`.
+
+### 2. Start Transmute
+
+```bash
+docker compose up -d
+```
+
+Docker downloads the image on the first run. Once it starts, open [localhost:3313](http://localhost:3313). If Docker is running on another machine, use that machine’s address with port `3313` instead.
+
+### 3. Create your account
+
+On a fresh installation, Transmute shows **Create Admin Account**. Choose a username and a password of at least eight characters. This first account becomes your administrator; you can add other users later from **User Management**.
+
+You’re ready to use the **Workspace**. Drop in a file, pick an output format, and start the conversion. The [first conversion guide](/docs/converting-files/) walks through each step, including compression and batch downloads.
 
 ## Verifying the Installation
 
-Run the following command to check all services are healthy:
+Check the container status:
 
 ```bash
 docker compose ps
 ```
 
-You should see output similar to:
+The container should become `healthy` after startup. If it stays unhealthy or you cannot reach the interface, inspect the logs:
 
 ```bash
-NAME                STATUS
-transmute           running (healthy)
+docker compose logs --tail=100 transmute
 ```
 
-> **Tip:** If a container shows `unhealthy`, check its logs with `docker compose logs <service>`.
+Confirm that port `3313` is available on your host and that your browser is using the address of the machine running Docker.
+
+## Updating Transmute
+
+From the same installation folder, pull the latest image and recreate the container:
+
+```bash
+docker compose pull
+docker compose up -d
+```
+
+The named volume keeps your application data between container updates. Back up that volume as part of your server’s regular backups.
+
+## Access beyond your local network
+
+For access outside a trusted network, use a [reverse proxy with HTTPS](/docs/reverse-proxy/) and rate limiting. Transmute includes [authentication and per-user data isolation](/docs/authentication/); configure your deployment before making it publicly accessible.
 
 ## Kubernetes
 
-For those who wish to host Transmute on a Kubernetes cluster, an example configuration is available. You can download it to a local folder with the command:
+An example Kubernetes configuration is also available:
 
 ```bash
 wget "https://raw.githubusercontent.com/transmute-app/transmute/refs/heads/main/k8s-deployment.yml"
 ```
 
-You cannot, however, use this file immediately as Kubernetes clusters vary widely in configuration. Use the comments in the downloaded file to customize the deployment to match your cluster's storage back-end and ingress provider. Once this is done, you can deploy Transmute to your cluster with a simple:
+Adapt the storage and ingress configuration to your cluster using the comments in the file, then apply it:
 
 ```bash
 kubectl apply -f k8s-deployment.yml
@@ -57,8 +87,8 @@ kubectl apply -f k8s-deployment.yml
 
 ## Tutorials
 
-- [Transmute – Konwerter plików z dostępem do API](https://www.kreatywnyprogramista.pl/transmute-konwerter-plikow-z-dostepem-do-api/) - An installation and user guide created specifically for Polish users and developers.
+- [Transmute – Konwerter plików z dostępem do API](https://www.kreatywnyprogramista.pl/transmute-konwerter-plikow-z-dostepem-do-api/) — a community installation and usage guide in Polish.
 
 ## Libraries
 
-- [TransmuteNET](https://github.com/michupl22/TransmuteNET) - An open-source library written for .NET 9 and designed to communicate with the Transmute service.
+- [TransmuteNET](https://github.com/michupl22/TransmuteNET) — a community .NET client for the Transmute API. For direct HTTP requests, start with the [API reference](/docs/api-reference/).

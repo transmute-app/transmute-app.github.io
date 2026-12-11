@@ -1,5 +1,5 @@
 import graph from '../data/conversions.json'
-import formats from '../../public/reference_data/media_types.json'
+import formats from '../data/media_types.json'
 
 export interface MediaType {
   id?: string

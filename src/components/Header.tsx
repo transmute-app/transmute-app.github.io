@@ -7,12 +7,12 @@ export default function Header() {
   const navItems = [
     { to: '/conversions/', label: 'Conversions', icon: FaRightLeft },
     { to: '/compare/', label: 'Compare', icon: FaScaleBalanced },
-    { to: '/docs/', label: 'Docs', icon: FaBook },
+    { to: '/docs/getting-started/', label: 'Docs', icon: FaBook },
   ]
 
   return (
     <header className="sticky top-0 z-50 bg-surface-dark/80 backdrop-blur-xl border-b border-gray-800/60">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div className="site-container h-16 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2">
           <img
             src={`${import.meta.env.BASE_URL}icons/beaker-red.svg`}
@@ -28,7 +28,7 @@ export default function Header() {
 
         <nav className="flex items-center gap-1">
           {navItems.map(({ to, label, icon: Icon }) => {
-            const active = pathname.startsWith(to)
+            const active = pathname.startsWith(to.startsWith('/docs/') ? '/docs/' : to)
             return (
               <Link
                 key={to}
@@ -37,7 +37,7 @@ export default function Header() {
                 aria-current={active ? 'page' : undefined}
                 className={`flex items-center gap-1.5 px-2 sm:px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-colors ${
                   active
-                    ? 'text-primary bg-primary/10'
+                    ? 'text-[#fb8279] bg-primary/10'
                     : 'text-text-muted hover:text-white hover:bg-surface-light/50'
                 }`}
               >

@@ -1,290 +1,109 @@
-import { useMemo } from 'react'
-import { useParams, Link } from 'react-router-dom'
-import { FaArrowRight, FaDownload } from 'react-icons/fa6'
+import { Link, useParams } from 'react-router-dom'
+import { FaArrowRight, FaArrowDown, FaDocker, FaDownload, FaArrowUpRightFromSquare, FaCheck, FaChevronDown } from 'react-icons/fa6'
 import { formatGuides } from '../content/formatGuides'
+import { formatCatalog, formatsById, formatSlug, previewFormats, conversionHref } from '../lib/formatCatalog'
+import type { CatalogFormat } from '../lib/formatCatalog'
 import InstallCTA from '../components/InstallCTA'
+import ConversionWorkflow from '../components/ConversionWorkflow'
+import FormatIcon from '../components/FormatIcon'
 import Breadcrumbs from '../components/Breadcrumbs'
 import { formatMetadata } from '../seo'
 import { useSEO } from '../hooks/useSEO'
-import { buildCategoryMetadata, getCategory } from '../lib/categories'
+import NotFound from './NotFound'
+import '../components/conversions.css'
 
-import { conversions, mediaTypes } from '../lib/conversionData'
+const SAMPLE_REPO = 'https://github.com/transmute-app/transmute/blob/main/assets/samples'
+const SAMPLE_RAW = 'https://raw.githubusercontent.com/transmute-app/transmute/refs/heads/main/assets/samples'
+const headings: Record<string, string> = {
+  tgs: 'TGS to GIF, WebP & JSON',
+  kepub: 'EPUB to KEPUB. And back.',
+  sav: 'SPSS SAV to CSV, Excel & JSON',
+  dta: 'Stata DTA to CSV, Excel & JSON',
+  cbz: 'ZIP to CBZ. CBZ to PDF.',
+  blp: 'BLP to PNG texture converter',
+}
 
-const SAMPLES_BASE_URL =
-  'https://github.com/transmute-app/transmute/blob/main/assets/samples'
-const SAMPLES_RAW_URL =
-  'https://raw.githubusercontent.com/transmute-app/transmute/refs/heads/main/assets/samples'
+function ConversionDiagram({ format }: { format: CatalogFormat }) {
+  const exporting = format.outputs.length > 0
+  const options = previewFormats(exporting ? format.outputs : format.inputs, format.id, exporting ? 'outputs' : 'inputs').slice(0, 3)
+  return <div className="format-route-preview" aria-label={`${format.id.toUpperCase()} conversion overview`}>
+    <div className="format-preview-bar"><span className="formats-live-dot" /> On your Transmute instance</div>
+    <div className="format-preview-content">
+      <span className="formats-eyebrow">{exporting ? 'Start with your file' : 'Choose your source file'}</span>
+      {exporting ? <div className="format-file-tile" data-category={format.category}><FormatIcon category={format.category} /><strong>.{format.id}</strong><span>{format.category} file</span></div> : <div className="format-preview-options">{options.map((id) => <Link key={id} to={conversionHref(id, format.id, format.id)} aria-label={`${id.toUpperCase()} to ${format.id.toUpperCase()} instructions`}>{id.toUpperCase()}</Link>)}</div>}
+      <div className="format-preview-arrow"><FaArrowDown aria-hidden="true" /></div>
+      {exporting ? <div className="format-preview-options">{options.map((id) => <Link key={id} to={conversionHref(format.id, id)} aria-label={`${format.id.toUpperCase()} to ${id.toUpperCase()} instructions`}>{id.toUpperCase()}</Link>)}</div> : <div className="format-file-tile" data-category={format.category}><FormatIcon category={format.category} /><strong>.{format.id}</strong><span>{format.category} file</span></div>}
+      <span className="format-preview-caption">Select a format for conversion instructions.</span>
+    </div>
+    <div className="format-preview-footer"><FaCheck aria-hidden="true" /> Self-hosted <span>•</span> No watermarks</div>
+  </div>
+}
 
-/** Convert a format id (e.g. "pdf/a") to a URL-safe slug ("pdf-a"). */
-function toSlug(id: string) { return id.replace(/\//g, '-') }
-
-/** Convert a URL slug ("pdf-a") back to the canonical format id ("pdf/a"). */
-function fromSlug(slug: string) { return slug.replace(/-/g, '/') }
+function ConversionRoutes({ format, direction }: { format: CatalogFormat; direction: 'from' | 'to' }) {
+  const exporting = direction === 'from'
+  const ids = previewFormats(exporting ? format.outputs : format.inputs, format.id, exporting ? 'outputs' : 'inputs')
+  if (!ids.length) return null
+  function renderLink(id: string) {
+    const related = formatsById.get(id)!
+    return <Link to={exporting ? conversionHref(format.id, id) : conversionHref(id, format.id, format.id)} key={id} aria-label={`${exporting ? format.id.toUpperCase() : id.toUpperCase()} to ${exporting ? id.toUpperCase() : format.id.toUpperCase()} instructions`} className="format-route-link" title={related.name}>
+      <span data-category={related.category}><FormatIcon category={related.category} /></span><strong>{id.toUpperCase()}</strong><FaArrowRight aria-hidden="true" />
+    </Link>
+  }
+  return <section id={`convert-${direction}`} className="format-direction-panel">
+    <div className="format-direction-heading"><div><span className="formats-eyebrow">{exporting ? 'Output formats' : 'Input formats'}</span><h3>{exporting ? <>Convert {format.id.toUpperCase()} to…</> : <>Create {format.id.toUpperCase()} from…</>}</h3></div><span className="format-count">{ids.length}</span></div>
+    <div className="format-route-grid">{ids.slice(0, 9).map(renderLink)}</div>
+    {ids.length > 9 && <details className="format-more-routes"><summary><span className="format-more-label">Show {ids.length - 9} more {exporting ? 'output' : 'input'} formats</span><span className="format-fewer-label">Show fewer {exporting ? 'output' : 'input'} formats</span><FaChevronDown aria-hidden="true" /></summary><div className="format-route-grid">{ids.slice(9).map(renderLink)}</div></details>}
+  </section>
+}
 
 export default function FormatDetail() {
-  const { format } = useParams<{ format: string }>()
-  const urlSlug = format?.toLowerCase() ?? ''
+  const { format: slug } = useParams<{ format: string }>()
+  const format = formatCatalog.find((entry) => entry.slug === slug?.toLowerCase())
+  useSEO({ ...formatMetadata(format ?? { id: slug ?? '' }), noindex: !format })
+  if (!format) return <NotFound />
 
-  // Try exact match on the slug first, then try converting hyphens to slashes
-  const formatId = useMemo(() => {
-    const exact = mediaTypes.find((mt) => mt.id?.toLowerCase() === urlSlug)
-    if (exact) return urlSlug
-    const slashed = fromSlug(urlSlug)
-    const found = mediaTypes.find((mt) => mt.id?.toLowerCase() === slashed)
-    if (found) return slashed
-    // Also check conversions for the slash variant
-    const inConversions = conversions.some(
-      (c) => c.input_format.toLowerCase() === slashed || c.output_format.toLowerCase() === slashed,
-    )
-    if (inConversions) return slashed
-    return urlSlug
-  }, [urlSlug])
+  const guide = formatGuides[format.id]
+  const exporting = format.outputs.length > 0
+  const hasSample = format.sample_file !== 'None'
+  const sampleName = format.sample_file ?? `${format.id}.${format.id}`
+  const sampleDownload = `${SAMPLE_RAW}/${encodeURIComponent(sampleName)}`
+  const sampleView = `${SAMPLE_REPO}/${encodeURIComponent(sampleName)}`
+  const related = (guide?.related ?? previewFormats(exporting ? format.outputs : format.inputs, format.id, exporting ? 'outputs' : 'inputs').slice(0, 4)).filter((id) => formatsById.has(id))
+  const steps = guide?.steps ?? []
+  const stepLabels = ['Upload your file', 'Choose your format', 'Convert & download']
 
-  const mediaType = useMemo(
-    () => mediaTypes.find((mt) => mt.id?.toLowerCase() === formatId),
-    [formatId],
-  )
-
-  const isHidden = mediaType?.hide === true
-
-  const categoryMetadata = useMemo(
-    () => buildCategoryMetadata(mediaTypes),
-    [],
-  )
-
-  const hiddenIds = useMemo(() => {
-    const set = new Set<string>()
-    for (const mt of mediaTypes) {
-      if (mt.hide && mt.id) set.add(mt.id.toLowerCase())
-    }
-    return set
-  }, [])
-
-  const outputFormats = useMemo(() => {
-    const set = new Set<string>()
-    for (const c of conversions) {
-      if (c.input_format.toLowerCase() === formatId) set.add(c.output_format)
-    }
-    return Array.from(set).sort()
-  }, [formatId])
-
-  const inputFormats = useMemo(() => {
-    const set = new Set<string>()
-    for (const c of conversions) {
-      if (c.output_format.toLowerCase() === formatId) set.add(c.input_format)
-    }
-    return Array.from(set).sort()
-  }, [formatId])
-
-  const fullName = mediaType?.full_name ?? formatId.toUpperCase()
-  const description = mediaType?.description
-  const classification = mediaType?.classification
-
-  const guide = formatGuides[formatId]
-  useSEO({ ...formatMetadata(mediaType ?? { id: formatId }), noindex: isHidden || !mediaType })
-
-  const hasSampleFile = mediaType?.sample_file !== 'None'
-  const sampleFileName = mediaType?.sample_file ?? `${formatId}.${formatId}`
-  const sampleViewUrl = `${SAMPLES_BASE_URL}/${sampleFileName}`
-  const sampleDownloadUrl = `${SAMPLES_RAW_URL}/${sampleFileName}`
-  const category = getCategory(categoryMetadata.formatToCategory, formatId)
-  const style = categoryMetadata.categoryStyles.get(category) ?? categoryMetadata.OTHER_CATEGORY_STYLE
-
-  const hasConversions = outputFormats.length > 0 || inputFormats.length > 0
-
-  if (isHidden || (!mediaType && !hasConversions)) {
-    return (
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="text-center py-28">
-          <p className="text-white text-xl font-semibold mb-2">Format not found</p>
-          <p className="text-text-muted mb-6">
-            No information available for "{formatId}".
-          </p>
-          <Link
-            to="/conversions/"
-            className="text-primary hover:text-primary/80 transition-colors"
-          >
-            &larr; Browse all conversions
-          </Link>
-        </div>
+  return <div className="formats-page"><div className="site-container formats-shell">
+    <Breadcrumbs items={[{ label: 'Home', path: '/' }, { label: 'Conversions', path: '/conversions/' }, { label: format.id.toUpperCase(), path: `/conversions/${format.slug}/` }]} />
+    <section className="format-detail-hero">
+      <div><span className="format-category-label" data-category={format.category}><FormatIcon category={format.category} /> {format.category} conversion</span><h1>{headings[format.id] ?? `${format.id.toUpperCase()} file converter`}</h1><p className="format-full-name">{format.name}</p><p className="format-intro">{guide?.intro ?? `Choose a supported ${exporting ? 'output' : 'input'} below to see how to ${exporting ? 'convert' : 'create'} ${format.id.toUpperCase()} files on your Transmute instance.`}</p>
+        <div className="format-hero-actions"><Link to="/docs/getting-started/" className="formats-button"><FaDocker aria-hidden="true" /> Install Transmute <FaArrowRight aria-hidden="true" /></Link><a href="#conversion-options" className="formats-text-link">Explore conversions <FaArrowDown aria-hidden="true" /></a></div>
+        <p className="format-hero-note">Free, open-source software. Convert on your own instance.</p>
       </div>
-    )
-  }
-
-  return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-      <Breadcrumbs items={[{ label: 'Home', path: '/' }, { label: 'Conversions', path: '/conversions/' }, { label: formatId.toUpperCase(), path: `/conversions/${toSlug(formatId)}/` }]} />
-      {/* Header */}
-      <div className="mb-10">
-        <div className="flex items-center gap-4 mb-4 flex-wrap">
-          <h1 className="text-3xl sm:text-4xl font-bold text-white tracking-tight">
-            {guide ? guide.title : `${formatId.toUpperCase()} file converter`}
-          </h1>
-          {classification && (
-            <span
-              className={`text-sm font-medium px-3 py-1 rounded-full border ${style.badge}`}
-            >
-              <span className={`inline-block h-2 w-2 rounded-full mr-2 ${style.dot}`} />
-              {category}
-            </span>
-          )}
-        </div>
-        {fullName && fullName !== formatId.toUpperCase() && (
-          <p className="text-xl text-text-muted mb-3">{fullName}</p>
-        )}
-        {(guide?.intro || description) && (
-          <p className="text-text-muted leading-relaxed max-w-3xl">{guide?.intro ?? description}</p>
-        )}
-
-        {/* Extensions & aliases */}
-        {mediaType && (
-          <div className="mt-6 flex flex-wrap gap-x-8 gap-y-3 text-sm">
-            {mediaType.extensions && mediaType.extensions.length > 0 && (
-              <div>
-                <span className="text-text-muted">Extensions: </span>
-                <span className="text-white font-mono">
-                  {mediaType.extensions.map((e) => `.${e}`).join(', ')}
-                </span>
-              </div>
-            )}
-            {mediaType.aliases && mediaType.aliases.filter((a) => a.toLowerCase() !== formatId).length > 0 && (
-              <div>
-                <span className="text-text-muted">Also known as: </span>
-                <span className="text-white">
-                  {mediaType.aliases.filter((a) => a.toLowerCase() !== formatId).join(', ')}
-                </span>
-              </div>
-            )}
-          </div>
-        )}
-
-      </div>
-
-      <InstallCTA />
-      {guide && <section className="mb-10">
-        <h2 className="text-2xl font-semibold mb-4">How to convert {formatId.toUpperCase()} files</h2>
-        <ol className="list-decimal pl-6 space-y-3 text-text-muted">{guide.steps.map((step) => <li key={step}>{step}</li>)}</ol>
-        <div className="mt-8 space-y-8">{guide.sections.map((section) => <section key={section.title}>
-          <h2 className="text-xl font-semibold mb-3">{section.title}</h2>
-          <p className="text-text-muted leading-relaxed">{section.text}</p>
-        </section>)}</div>
-      </section>}
-      <p className="text-sm text-text-muted mb-6">The lists below describe conversion directions from the published compatibility snapshot. Your instance’s output selector is authoritative for its installed converters.</p>
-      {/* Convert FROM this format */}
-      {outputFormats.length > 0 && (
-        <section className="mb-10">
-          <h2 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
-            <FaArrowRight className="h-4 w-4 text-text-muted" />
-            Convert .{formatId} to…
-            <span className="text-text-muted font-normal text-sm">
-              ({outputFormats.length} format{outputFormats.length !== 1 && 's'})
-            </span>
-          </h2>
-          <div className="flex flex-wrap gap-2">
-            {outputFormats.map((fmt) => {
-              const fmtCategory = getCategory(categoryMetadata.formatToCategory, fmt)
-              const fmtStyle = categoryMetadata.categoryStyles.get(fmtCategory) ?? categoryMetadata.OTHER_CATEGORY_STYLE
-              const isHiddenFmt = hiddenIds.has(fmt.toLowerCase())
-              return isHiddenFmt ? (
-                <span
-                  key={fmt}
-                  className={`font-mono text-sm px-3 py-1.5 rounded-lg border ${fmtStyle.badge}`}
-                >
-                  .{fmt}
-                </span>
-              ) : (
-                <Link
-                  key={fmt}
-                  to={`/conversions/${toSlug(fmt.toLowerCase())}/`}
-                  className={`font-mono text-sm px-3 py-1.5 rounded-lg border transition-colors hover:scale-105 ${fmtStyle.badge}`}
-                >
-                  .{fmt}
-                </Link>
-              )
-            })}
-          </div>
-        </section>
-      )}
-
-      {/* Convert TO this format */}
-      {inputFormats.length > 0 && (
-        <section className="mb-10">
-          <h2 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
-            <FaArrowRight className="h-4 w-4 text-text-muted rotate-180" />
-            Convert to .{formatId} from…
-            <span className="text-text-muted font-normal text-sm">
-              ({inputFormats.length} format{inputFormats.length !== 1 && 's'})
-            </span>
-          </h2>
-          <div className="flex flex-wrap gap-2">
-            {inputFormats.map((fmt) => {
-              const fmtCategory = getCategory(categoryMetadata.formatToCategory, fmt)
-              const fmtStyle = categoryMetadata.categoryStyles.get(fmtCategory) ?? categoryMetadata.OTHER_CATEGORY_STYLE
-              const isHiddenFmt = hiddenIds.has(fmt.toLowerCase())
-              return isHiddenFmt ? (
-                <span
-                  key={fmt}
-                  className={`font-mono text-sm px-3 py-1.5 rounded-lg border ${fmtStyle.badge}`}
-                >
-                  .{fmt}
-                </span>
-              ) : (
-                <Link
-                  key={fmt}
-                  to={`/conversions/${toSlug(fmt.toLowerCase())}/`}
-                  className={`font-mono text-sm px-3 py-1.5 rounded-lg border transition-colors hover:scale-105 ${fmtStyle.badge}`}
-                >
-                  .{fmt}
-                </Link>
-              )
-            })}
-          </div>
-        </section>
-      )}
-        {/* Sample file download */}
-        {hasSampleFile && (
-        <div className="mt-6 flex flex-wrap gap-3">
-          <a
-            href={sampleDownloadUrl}
-            download={sampleFileName}
-            onClick={(event) => {
-              event.preventDefault()
-              fetch(sampleDownloadUrl)
-                .then((r) => { if (!r.ok) throw new Error('Sample unavailable'); return r.blob() })
-                .then((blob) => {
-                  const url = URL.createObjectURL(blob)
-                  const a = document.createElement('a')
-                  a.href = url
-                  a.download = sampleFileName
-                  document.body.appendChild(a)
-                  a.click()
-                  a.remove()
-                  URL.revokeObjectURL(url)
-                })
-                .catch(() => { window.location.href = sampleViewUrl })
-            }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary/10 text-primary border border-primary/30 hover:bg-primary/20 transition-colors text-sm font-medium cursor-pointer"
-          >
-            <FaDownload className="h-3.5 w-3.5" />
-            Download sample .{formatId} file
-          </a>
-          <a
-            href={sampleViewUrl}
-            target="_blank"
-            rel="noopener"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-text-muted border border-gray-700/50 hover:text-white hover:bg-surface-light/60 transition-colors text-sm font-medium"
-          >
-            View on GitHub
-          </a>
-        </div>
-        )}
-
-      {guide && <nav aria-label="Related formats" className="border-t border-gray-700 pt-6 mt-8">
-        <h2 className="text-lg font-semibold mb-3">Related formats</h2>
-        <div className="flex flex-wrap gap-4">{guide.related.map((id) => (
-          <Link key={id} to={`/conversions/${toSlug(id)}/`} className="text-primary hover:underline">{id.toUpperCase()} conversion guide</Link>
-        ))}</div>
-      </nav>}
-    </div>
-  )
+      <ConversionDiagram format={format} />
+    </section>
+    <div className="format-facts"><div><span>OUTPUT FORMATS</span><strong>{format.outputs.length}</strong></div><div><span>EXTENSIONS</span><strong>{(format.extensions ?? [format.id]).map((extension) => `.${extension}`).join(', ')}</strong></div><div><span>INPUT FORMATS</span><strong>{format.inputs.length}</strong></div></div>
+    <ConversionWorkflow format={format} />
+    <div id="conversion-options" className="format-conversion-options"><div className="formats-section-heading"><div><span className="formats-eyebrow">Find your conversion</span><h2>{format.id.toUpperCase()} conversion options</h2></div><p>Select an input or output for instructions on that exact conversion.</p></div><div className={`format-direction-panels ${format.inputs.length && format.outputs.length ? 'has-both-directions' : ''}`}><ConversionRoutes format={format} direction="from" /><ConversionRoutes format={format} direction="to" /></div><p className="format-availability">Available formats depend on the converters installed on your instance.</p></div>
+    {steps.length > 0 && <section className="format-how-to"><div className="formats-section-heading"><div><span className="formats-eyebrow">From upload to download</span><h2>How to {exporting ? 'convert' : 'create'} {format.id.toUpperCase()} files</h2></div><Link to="/docs/getting-started/" className="formats-text-link">First time? Set up Transmute <FaArrowRight aria-hidden="true" /></Link></div><ol>{steps.map((step, index) => <li key={step}><span className="format-step-number">0{index + 1}</span><h3>{stepLabels[index]}</h3><p>{step}</p></li>)}</ol></section>}
+    {guide && <section className="format-guide"><div className="format-guide-intro"><h2>{format.id.toUpperCase()} conversion tips</h2><p>Choose an output and understand what changes during conversion.</p></div><div className="format-guide-questions">{guide.sections.map((section, index) => <details key={section.title} open={index === 0}><summary><h3>{section.title}</h3><FaChevronDown aria-hidden="true" /></summary><p>{section.text}</p></details>)}</div></section>}
+    {hasSample && <section className="format-sample"><div className="format-sample-icon" data-category={format.category}><FormatIcon category={format.category} /></div><div><h2>Try a sample {format.id.toUpperCase()} file</h2><p>Use a test file to explore the workflow on your instance.</p></div><div className="format-sample-actions"><a href={sampleDownload} download={sampleName} onClick={(event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+      event.preventDefault()
+      fetch(sampleDownload).then((response) => {
+        if (!response.ok) throw new Error('Sample unavailable')
+        return response.blob()
+      }).then((blob) => {
+        const url = URL.createObjectURL(blob)
+        const link = document.createElement('a')
+        link.href = url
+        link.download = sampleName
+        document.body.appendChild(link)
+        link.click()
+        link.remove()
+        URL.revokeObjectURL(url)
+      }).catch(() => { window.location.href = sampleView })
+    }}><FaDownload aria-hidden="true" /> Download sample</a><a href={sampleView} target="_blank" rel="noopener">View on GitHub <FaArrowUpRightFromSquare aria-hidden="true" /></a></div></section>}
+    {!!related.length && <nav className="format-related" aria-label="Related formats"><h2>Related format references</h2><div>{related.map((id) => <Link key={id} to={`/conversions/${formatSlug(id)}/`} data-category={formatsById.get(id)!.category}><FormatIcon category={formatsById.get(id)!.category} /><span>{id.toUpperCase()} converter</span><FaArrowRight aria-hidden="true" /></Link>)}</div></nav>}
+    <InstallCTA />
+  </div></div>
 }

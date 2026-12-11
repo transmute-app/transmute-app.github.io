@@ -1,14 +1,14 @@
 ---
 title: Reverse Proxy & Sub-path
 description: Serve Transmute behind a reverse proxy, either at a domain root or under a sub-path.
-order: 11
+order: 9
 ---
 
 # Reverse Proxy & Sub-path
 
 Transmute can be served either at a **domain root** (`https://transmute.example.com`)
 or under a **sub-path** (`https://example.com/transmute/`). Both are configured
-with the single [`APP_URL`](/docs/environment-variables) variable, the sub-path
+with the single [`APP_URL`](/docs/environment-variables/) variable, the sub-path
 is derived from its path component automatically:
 
 | `APP_URL`                    | Served at        |
@@ -68,7 +68,7 @@ labels:
 OIDC works under a sub-path with no extra configuration, the callback URL is
 derived from `APP_URL`. Make sure the redirect URI registered with your provider
 includes the sub-path, e.g. `https://example.com/transmute/api/oidc/callback`.
-See [OIDC / SSO Integration](/docs/oidc) for the full setup.
+See [OIDC / SSO Integration](/docs/oidc/) for the full setup.
 
 > **Tip:** Leaving `APP_URL` unset, or pointing it at a bare host, serves the app
 > at the root exactly as before, no migration needed.

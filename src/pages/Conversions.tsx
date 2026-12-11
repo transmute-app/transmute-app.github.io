@@ -1,257 +1,62 @@
-import { useState, useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { FaArrowRight, FaMagnifyingGlass } from 'react-icons/fa6'
+import { FaArrowRight, FaDocker, FaMagnifyingGlass, FaXmark, FaLayerGroup } from 'react-icons/fa6'
 import { useSEO } from '../hooks/useSEO'
-import { CONVERSIONS_METADATA } from '../seo.ts'
-import { buildCategoryMetadata, getCategory } from '../lib/categories'
-import { conversions, mediaTypes } from '../lib/conversionData'
-
-/** Convert a format id (e.g. "pdf/a") to a URL-safe slug ("pdf-a"). */
-function toSlug(id: string) { return id.replace(/\//g, '-') }
-
-
-function Highlight({ text, query }: { text: string; query: string }) {
-  if (!query) return <>{text}</>
-  const idx = text.toLowerCase().indexOf(query.toLowerCase())
-  if (idx === -1) return <>{text}</>
-  return (
-    <>
-      {text.slice(0, idx)}
-      <mark className="bg-primary/30 text-white rounded-sm px-0.5">
-        {text.slice(idx, idx + query.length)}
-      </mark>
-      {text.slice(idx + query.length)}
-    </>
-  )
-}
+import { CONVERSIONS_METADATA } from '../seo'
+import { formatCatalog, formatsById, formatCategories, publicConversionCount, matchesFormat, previewFormats, conversionHref } from '../lib/formatCatalog'
+import FormatIcon from '../components/FormatIcon'
+import Breadcrumbs from '../components/Breadcrumbs'
+import PageHeading from '../components/PageHeading'
+import InstallCTA from '../components/InstallCTA'
+import '../components/conversions.css'
 
 export default function Conversions() {
-  useSEO({
-    title: CONVERSIONS_METADATA.title,
-    description: CONVERSIONS_METADATA.description,
-    path: CONVERSIONS_METADATA.path,
-  })
-
+  useSEO(CONVERSIONS_METADATA)
   const [search, setSearch] = useState('')
-  const [activeCategory, setActiveCategory] = useState<string | null>(null)
-  const categoryMetadata = useMemo(
-    () => buildCategoryMetadata(mediaTypes),
-    [],
-  )
+  const [category, setCategory] = useState('All')
+  const [searchBy, setSearchBy] = useState('format')
+  const query = search.trim()
+  const filtered = useMemo(() => formatCatalog.filter((format) => {
+    if (category !== 'All' && format.category !== category) return false
+    if (!query) return true
+    return searchBy === 'format' ? matchesFormat(format, query) : format.outputs.some((id) => matchesFormat(formatsById.get(id)!, query))
+  }).sort((a, b) => {
+    const exact = query.toLowerCase().replace(/^\./, '')
+    return Number(b.id === exact) - Number(a.id === exact)
+  }), [query, category, searchBy])
 
-  const fullNameMap = useMemo(() => {
-    const map = new Map<string, string>()
-    for (const mt of mediaTypes) {
-      if (mt.id && mt.full_name) map.set(mt.id.toLowerCase(), mt.full_name)
-    }
-    return map
-  }, [])
+  function resetFilters() {
+    setSearch('')
+    setCategory('All')
+    setSearchBy('format')
+  }
 
-  const hiddenIds = useMemo(() => {
-    const set = new Set<string>()
-    for (const mt of mediaTypes) {
-      if (mt.hide && mt.id) set.add(mt.id.toLowerCase())
-    }
-    return set
-  }, [])
-
-  // Group by input_format → Set of output_formats
-  const grouped = useMemo(() => {
-    const map = new Map<string, Set<string>>()
-    for (const { input_format, output_format } of conversions) {
-      if (hiddenIds.has(input_format.toLowerCase())) continue
-      if (!map.has(input_format)) map.set(input_format, new Set())
-      map.get(input_format)!.add(output_format)
-    }
-    return map
-  }, [hiddenIds])
-
-  // Flat list enriched with category, sorted by category order then alphabetically
-  const entries = useMemo(() => {
-    return Array.from(grouped.entries())
-      .map(([input, outputSet]) => {
-        const outputs = Array.from(outputSet).sort()
-        return {
-          input,
-          outputs,
-          category: getCategory(categoryMetadata.formatToCategory, input),
-        }
-      })
-      .sort((a, b) => {
-        const ci =
-          categoryMetadata.orderedCategories.indexOf(a.category) -
-          categoryMetadata.orderedCategories.indexOf(b.category)
-        return ci !== 0 ? ci : a.input.localeCompare(b.input)
-      })
-  }, [categoryMetadata, grouped])
-
-  const presentCategories = useMemo(
-    () =>
-      categoryMetadata.orderedCategories.filter((category) =>
-        entries.some((entry) => entry.category === category),
-      ),
-    [categoryMetadata, entries],
-  )
-
-  const filtered = useMemo(() => {
-    const q = search.toLowerCase().trim()
-    const results = entries.filter((e) => {
-      if (activeCategory && e.category !== activeCategory) return false
-      if (!q) return true
-      return (
-        e.input.toLowerCase().includes(q) ||
-        e.outputs.some((o) => o.toLowerCase().includes(q))
-      )
-    })
-    if (!q) return results
-    return results.sort((a, b) => {
-      const aMatch = a.input.toLowerCase().includes(q)
-      const bMatch = b.input.toLowerCase().includes(q)
-      if (aMatch !== bMatch) return aMatch ? -1 : 1
-      return 0
-    })
-  }, [entries, search, activeCategory])
-
-  const totalInputFormats = entries.length
-  const totalPairs = conversions.length
-
-  return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-      {/* Page header */}
-      <div className="mb-10 text-center">
-        <h1 className="text-4xl sm:text-5xl font-bold text-white mb-4">
-          Supported Conversions
-        </h1>
-        <p className="text-text-muted text-lg max-w-2xl mx-auto">
-          Browse supported conversion directions, then install Transmute to process files on your own instance.
-        </p>
-          <p className="mt-3 text-sm text-text-muted">
-            <span className="text-white font-semibold">{totalInputFormats}</span> input
-            formats ·{' '}
-            <span className="text-white font-semibold">{totalPairs}</span> conversion
-            pairs
-          </p>
-      </div>
-
-      {/* Content */}
-      <>
-          {/* Controls */}
-          <div className="mb-8 flex flex-col gap-4">
-            {/* Search */}
-            <div className="relative">
-              <FaMagnifyingGlass className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted h-4 w-4 pointer-events-none" />
-              <input
-                aria-label="Search supported formats"
-                type="text"
-                placeholder="Search formats — e.g. mp4, png, docx…"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 bg-surface-light rounded-xl border border-gray-700/50 text-white placeholder-text-muted focus:outline-none focus:border-primary/50 transition-colors text-base sm:text-sm"
-              />
-            </div>
-
-            {/* Category pills */}
-            <div className="flex flex-wrap gap-2">
-              <button
-                onClick={() => setActiveCategory(null)}
-                className={`px-3.5 py-1.5 rounded-lg text-sm font-medium border transition-colors ${
-                  activeCategory === null
-                    ? 'bg-primary/10 text-primary border-primary/30'
-                    : 'text-text-muted border-gray-700/50 hover:text-white hover:bg-surface-light/60'
-                }`}
-              >
-                All
-              </button>
-              {presentCategories.map((cat) => {
-                const style =
-                  categoryMetadata.categoryStyles.get(cat) ?? categoryMetadata.OTHER_CATEGORY_STYLE
-                const isActive = activeCategory === cat
-                return (
-                  <button
-                    key={cat}
-                    onClick={() => setActiveCategory(isActive ? null : cat)}
-                    className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-sm font-medium border transition-colors ${
-                      isActive
-                        ? style.badge
-                        : 'text-text-muted border-gray-700/50 hover:text-white hover:bg-surface-light/60'
-                    }`}
-                  >
-                    <span className={`h-1.5 w-1.5 rounded-full ${style.dot}`} />
-                    {cat}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-
-          {/* Empty state */}
-          {filtered.length === 0 ? (
-            <div className="text-center py-24 text-text-muted">
-              No conversions match{search ? ` "${search}"` : ''}.
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filtered.map(({ input, outputs, category }) => {
-                const style =
-                  categoryMetadata.categoryStyles.get(category) ??
-                  categoryMetadata.OTHER_CATEGORY_STYLE
-                const q = search.toLowerCase().trim()
-                return (
-                  <Link
-                    key={input}
-                    to={`/conversions/${toSlug(input.toLowerCase())}/`}
-                    className="block bg-surface-light/40 border border-gray-700/50 rounded-xl p-5 hover:border-gray-600/70 transition-colors"
-                  >
-                    {/* Card header */}
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="font-mono font-bold text-white text-base uppercase tracking-wide">
-                        .<Highlight text={input} query={q} />
-                      </span>
-                      <span
-                        className={`text-xs font-medium px-2 py-0.5 rounded-full border ${style.badge}`}
-                      >
-                        {category}
-                      </span>
-                    </div>
-                    {fullNameMap.get(input.toLowerCase()) && (
-                      <p className="text-xs text-text-muted mb-4">
-                        {fullNameMap.get(input.toLowerCase())}
-                      </p>
-                    )}
-                    {!fullNameMap.get(input.toLowerCase()) && <div className="mb-3" />}
-
-                    {/* Outputs */}
-                    <div className="flex items-start gap-2">
-                      <FaArrowRight className="text-text-muted mt-0.5 h-3 w-3 shrink-0" />
-                      <div className="flex flex-wrap gap-1.5">
-                        {outputs.map((o) => {
-                          const isHiddenFmt = hiddenIds.has(o.toLowerCase())
-                          return isHiddenFmt ? (
-                            <span
-                              key={o}
-                              className="font-mono text-xs bg-surface-dark/70 border border-gray-700/40 text-text-muted px-2 py-0.5 rounded-md"
-                            >
-                              <Highlight text={o} query={q} />
-                            </span>
-                          ) : (
-                            <Link
-                              key={o}
-                              to={`/conversions/${toSlug(o.toLowerCase())}/`}
-                              onClick={(e) => e.stopPropagation()}
-                              className="font-mono text-xs bg-surface-dark/70 border border-gray-700/40 text-text-muted px-2 py-0.5 rounded-md hover:text-white hover:border-gray-600 transition-colors"
-                            >
-                              <Highlight text={o} query={q} />
-                            </Link>
-                          )
-                        })}
-                      </div>
-                    </div>
-                  </Link>
-                )
-              })}
-            </div>
-          )}
-      </>
+  return <div className="formats-page"><div className="site-container formats-shell">
+    <Breadcrumbs items={[{ label: 'Home', path: '/' }, { label: 'Conversions', path: '/conversions/' }]} />
+    <section className="formats-directory-hero">
+      <div><PageHeading eyebrow="The Transmute format library">Supported file conversions.<br /><em>Find your next format.</em></PageHeading><p>Images, documents, video, audio and more. Find your file type, explore its outputs, and convert it on your own Transmute instance.</p></div>
+      <div className="formats-directory-intro"><div className="formats-stat"><strong>{formatCatalog.length}</strong><span>file formats</span></div><div className="formats-stat"><strong>{publicConversionCount.toLocaleString('en-US')}</strong><span>conversion paths</span></div><Link to="/docs/getting-started/" className="formats-text-link"><FaDocker aria-hidden="true" /> Set up your converter <FaArrowRight aria-hidden="true" /></Link></div>
+    </section>
+    <div className="formats-browser">
+      <aside className="formats-categories" aria-label="Filter by file category"><h2>Browse by type</h2><div className="formats-category-buttons">
+        {['All', ...formatCategories].map((item) => <button key={item} type="button" aria-pressed={category === item} onClick={() => setCategory(item)} data-category={item}>
+          {item === 'All' ? <FaLayerGroup aria-hidden="true" /> : <FormatIcon category={item} />}<span>{item === 'All' ? 'All formats' : item}</span><small>{item === 'All' ? formatCatalog.length : formatCatalog.filter((format) => format.category === item).length}</small>
+        </button>)}
+      </div><p className="formats-sidebar-note">Conversions run on your instance. This library helps you find the formats to use.</p></aside>
+      <section className="formats-results" aria-labelledby="formats-results-heading">
+        <div className="formats-search"><FaMagnifyingGlass aria-hidden="true" /><label className="sr-only" htmlFor="format-search">Search supported formats</label><input id="format-search" type="search" placeholder={searchBy === 'format' ? 'Try PNG, MP4, Excel…' : 'Find inputs that convert to PDF…'} value={search} onChange={(event) => setSearch(event.target.value)} /><label className="sr-only" htmlFor="format-search-by">Search by</label><select id="format-search-by" value={searchBy} onChange={(event) => setSearchBy(event.target.value)}><option value="format">File format</option><option value="output">Output format</option></select></div>
+        <div className="formats-result-heading"><h2 id="formats-results-heading">{category === 'All' ? 'All file formats' : `${category} formats`}</h2><span role="status">{filtered.length} {query || category !== 'All' ? 'matches' : 'formats'}</span></div>
+        {(query || category !== 'All') && <div className="formats-active-filter"><span>{query ? `${searchBy === 'output' ? 'Converts to' : 'Matching'} “${query}”` : category}</span><button type="button" onClick={resetFilters}>Clear filters <FaXmark aria-hidden="true" /></button></div>}
+        {filtered.length ? <div className="formats-grid">{filtered.map((format) => {
+          const candidates = previewFormats(format.outputs, format.id)
+          const shown = (searchBy === 'output' && query ? candidates.filter((id) => matchesFormat(formatsById.get(id)!, query)) : candidates).slice(0, 4)
+          return <article className="format-card" key={format.id} data-category={format.category}>
+            <Link className="format-card-main" to={`/conversions/${format.slug}/`}><span className="format-card-icon"><FormatIcon category={format.category} /></span><span><h3>{format.id.toUpperCase()}<span> converter</span></h3><p>{format.name}</p></span><FaArrowRight aria-hidden="true" /></Link>
+            <div className="format-card-outputs"><span>{format.outputs.length ? 'Convert to' : 'Available as output'}</span><div>{shown.map((id) => <Link key={id} to={conversionHref(format.id, id)} aria-label={`${format.id.toUpperCase()} to ${id.toUpperCase()} instructions`} className={query && searchBy === 'output' ? 'is-match' : ''}>{id.toUpperCase()}</Link>)}<a href={`/conversions/${format.slug}/#${format.outputs.length ? 'convert-from' : 'convert-to'}`} aria-label={`${format.outputs.length > shown.length ? `+${format.outputs.length - shown.length} more` : 'View options'} — ${format.id.toUpperCase()} conversion options`}>{format.outputs.length > shown.length ? `+${format.outputs.length - shown.length} more` : 'View options'} <FaArrowRight aria-hidden="true" /></a></div></div>
+          </article>
+        })}</div> : <div className="formats-empty"><FaMagnifyingGlass aria-hidden="true" /><h3>No formats found.</h3><p>Try a file extension like PNG or a name like Excel, or clear the category filter.</p><button type="button" onClick={resetFilters}>Show all formats <FaArrowRight aria-hidden="true" /></button></div>}
+      </section>
     </div>
-  )
+    <InstallCTA />
+  </div></div>
 }

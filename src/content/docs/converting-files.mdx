@@ -1,0 +1,51 @@
+---
+title: Your First Conversion
+description: Upload a file, choose an output format, and download the result. Learn batch conversion and compression in the Transmute workspace.
+order: 2
+---
+
+# Your First Conversion
+
+Open your Transmute instance and sign in. The **Workspace** is where you add files and choose what to do with them. If you haven’t installed Transmute yet, start with [Getting Started](/docs/getting-started/).
+
+## Add a file
+
+Select **Convert**, then drop a file into the upload area or click to browse. You can add several files at once.
+
+The files upload to the server running your Transmute instance. Once an upload finishes, its row shows the output formats available for that file. For a quick first try, use a JPG image and choose WebP.
+
+Already have a download link? Paste it into the URL field and select **Add**. See [Import from a URL](/docs/from-url/) for direct links, media URLs, and download authentication.
+
+## Choose the output
+
+Select an output format for each file. The list is specific to the input type; the [format library](/conversions/) lets you explore those paths before uploading.
+
+Some output formats also offer a **quality** setting. For example, WebP supports low, medium, and high. Start with medium, then compare the result if you need a smaller file or more detail. The [quality reference](/docs/quality-reference/) explains what each setting changes for each format.
+
+> If there’s no quality selector, that conversion doesn’t expose quality tiers. You can still convert the file normally.
+
+## Convert and download
+
+Click **Convert** above the pending files. Transmute processes the jobs in the background; you can follow their progress in **Jobs**.
+
+When a conversion completes, use its download button in the workspace. For several completed files, **Download All** collects the results together. You can also find completed jobs and their outputs in **Jobs**.
+
+Download the files you want to keep. Your instance’s [cleanup settings](/docs/settings-reference/#cleanup-ttl) control how long uploads and results remain on the server.
+
+## Work with a batch
+
+Each pending file can have its own output format and quality. When the files share compatible options, the bulk controls let you apply a setting across the batch.
+
+If you regularly convert the same kinds of files, save [default formats and quality mappings](/docs/settings-reference/). Transmute will preselect them the next time, and you can still change an individual file before converting.
+
+## Compress without changing formats
+
+Choose **Compress** before adding files when you want to reduce file size while keeping the same format. Select a compression level from the options available for that file, then click **Compress**.
+
+Conversion quality and compression level are separate controls. Conversion chooses a new output format; compression works on the existing format. The amount of space saved depends on the file and the level you choose.
+
+## If a file doesn’t convert
+
+- **No output formats:** check the [format library](/conversions/) for supported conversion paths. Renaming a file extension does not change its contents.
+- **A job fails:** look at its error in **Jobs**. If you run the server, check the [container logs](/docs/getting-started/#verifying-the-installation) for more detail.
+- **A download is no longer available:** check whether automatic cleanup has removed the result. Upload the original again and rerun the conversion.

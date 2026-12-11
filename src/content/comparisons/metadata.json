@@ -1,0 +1,20 @@
+[
+  {
+    "slug": "cloudconvert",
+    "name": "CloudConvert",
+    "title": "Transmute vs CloudConvert \u2014 A Self-Hosted Alternative",
+    "description": "Leave conversion credits behind. Convert, compress and automate on your own infrastructure with Transmute, an open-source alternative to CloudConvert.",
+    "eyebrow": "Coming from the cloud",
+    "headline": "Leave conversion credits behind.",
+    "summary": "Bring file conversion onto your infrastructure. Get a web workspace and REST API with no per-conversion software fees."
+  },
+  {
+    "slug": "convertx",
+    "name": "ConvertX",
+    "title": "Transmute vs ConvertX \u2014 More Than File Conversion",
+    "description": "Give your self-hosted setup a complete file workspace. Compare Transmute and ConvertX, and explore conversion, compression, a REST API and OIDC sign-in.",
+    "eyebrow": "Already self-hosting",
+    "headline": "Choose an output for every file.",
+    "summary": "Set formats and quality per file, run a mixed batch, and use dedicated compression controls. Add API keys and OIDC sign-in when you need them."
+  }
+]

@@ -80,9 +80,9 @@ interface MediaTypeEntry {
   description?: string
 }
 
-async function getPublicRouteMetadata(publicDir: string) {
+async function getRouteMetadata() {
   const docsDir = path.resolve(process.cwd(), 'src', 'content', 'docs')
-  const mediaTypesPath = path.join(publicDir, 'reference_data', 'media_types.json')
+  const mediaTypesPath = path.resolve(process.cwd(), 'src', 'data', 'media_types.json')
 
   const [mediaTypesRaw, docFileNames] = await Promise.all([
     readFile(mediaTypesPath, 'utf8'),
@@ -110,12 +110,8 @@ async function getPublicRouteMetadata(publicDir: string) {
     .filter((mt) => mt.id && !mt.hide)
     .map(formatMetadata)
 
-  const comparisonsDir = path.resolve(process.cwd(), 'src/content/comparisons')
-  const comparisonFiles = await import('node:fs/promises').then((fs) => fs.readdir(comparisonsDir))
-  const comparisonMetadata = await Promise.all(comparisonFiles.filter((file) => file.endsWith('.mdx')).map(async (file) => {
-    const { attributes } = fm<DocFrontMatter>(await readFile(path.join(comparisonsDir, file), 'utf8'))
-    return { title: attributes.title, description: attributes.description ?? COMPARE_METADATA.description, path: `/compare/${file.replace(/\.mdx$/, '')}/` }
-  }))
+  const comparisonEntries = JSON.parse(await readFile(path.resolve(process.cwd(), 'src/content/comparisons/metadata.json'), 'utf8')) as Array<{ slug: string; title: string; description: string }>
+  const comparisonMetadata = comparisonEntries.map((entry) => ({ title: entry.title, description: entry.description, path: `/compare/${entry.slug}/` }))
   return [COMPARE_METADATA, ...comparisonMetadata, HOME_METADATA, DOCS_METADATA, CONVERSIONS_METADATA, ...docRouteMetadata, ...formatRouteMetadata]
 }
 
@@ -125,11 +121,10 @@ function staticRouteHtmlPlugin(): Plugin {
     async closeBundle() {
       const rootDir = process.cwd()
       const distDir = path.resolve(rootDir, 'dist')
-      const publicDir = path.resolve(rootDir, 'public')
       const distIndexPath = path.join(distDir, 'index.html')
       const [indexHtml, routes] = await Promise.all([
         readFile(distIndexPath, 'utf8'),
-        getPublicRouteMetadata(publicDir),
+        getRouteMetadata(),
       ])
 
       await Promise.all(
@@ -150,15 +145,29 @@ function staticRouteHtmlPlugin(): Plugin {
   }
 }
 
+// Vite has already turned ?raw imports into JS strings. MDX must not compile
+// those modules again; the documentation outline reads their original text.
+function docsMdxPlugin() {
+  const plugin = mdx({
+      remarkPlugins: [remarkGfm, remarkFrontmatter, [remarkMdxFrontmatter, { name: 'frontmatter' }]],
+      rehypePlugins: [[rehypeHighlight, { detect: false, ignoreMissing: true }]],
+      providerImportSource: '@mdx-js/react',
+    })
+  const transform = plugin.transform
+  return {
+    ...plugin,
+    transform(code: string, id: string) {
+      if (id.split('?')[1]?.split('&').includes('raw')) return null
+      return transform.call(this, code, id)
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig(({ isSsrBuild }) => ({
   base: '/',
   plugins: [
-    mdx({
-      remarkPlugins: [remarkGfm, remarkFrontmatter, [remarkMdxFrontmatter, { name: 'frontmatter' }]],
-      rehypePlugins: [[rehypeHighlight, { detect: false, ignoreMissing: true }]],
-      providerImportSource: '@mdx-js/react',
-    }),
+    docsMdxPlugin(),
     react(),
     ...(!isSsrBuild ? [staticRouteHtmlPlugin()] : []),
   ],

@@ -3,6 +3,9 @@ import { createRoot, hydrateRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import 'highlight.js/styles/github-dark.css'
 import './index.css'
+import './components/conversions.css'
+import './components/comparisons.css'
+import './components/docs.css'
 import App from './App'
 
 if ('scrollRestoration' in history) {

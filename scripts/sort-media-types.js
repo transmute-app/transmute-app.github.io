@@ -13,7 +13,7 @@ import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
-const MEDIA_TYPES_PATH = resolve(__dirname, '..', 'public', 'reference_data', 'media_types.json')
+const MEDIA_TYPES_PATH = resolve(__dirname, '..', 'src', 'data', 'media_types.json')
 
 const mediaTypes = JSON.parse(readFileSync(MEDIA_TYPES_PATH, 'utf-8'))
 
