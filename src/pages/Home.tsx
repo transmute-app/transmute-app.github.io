@@ -9,8 +9,6 @@ import {
   FaPalette,
   FaArrowRight,
   FaRightLeft,
-  FaCheck,
-  FaXmark,
   FaYoutube,
 } from 'react-icons/fa6'
 import { useSEO } from '../hooks/useSEO'
@@ -42,15 +40,6 @@ const LazyYamlHighlighter = lazy(() =>
 /* ------------------------------------------------------------------ */
 /*  Data                                                               */
 /* ------------------------------------------------------------------ */
-
-const competitors = [
-  { name: 'cloudconvert.com', noSizeLimit: false, freeApi: false, private: false, sso: true },
-  { name: 'freeconvert.com', noSizeLimit: false, freeApi: false, private: false, sso: true },
-  { name: 'convertio.co', noSizeLimit: false, freeApi: false, private: false, sso: true },
-  { name: 'vert.sh', noSizeLimit: true, freeApi: false, private: true, sso: false },
-  { name: 'convertx.org', noSizeLimit: true, freeApi: false, private: true, sso: false },
-  { name: 'Transmute', noSizeLimit: true, freeApi: true, private: true, sso: true },
-]
 
 const themes = [
   { name: 'Rubedo', type: 'Dark', default: true },
@@ -175,7 +164,7 @@ export default function Home() {
           <p className="text-lg sm:text-xl text-text-muted max-w-3xl mx-auto mb-10 leading-relaxed">
             Transmute is an open-source, self-hosted file converter and compressor that handles
             images, video, audio, data, documents, models, and more; all on your own hardware.
-            <span className="block mt-2 text-text-muted/80">No uploads to third-party servers. No file size limits. No watermarks.</span>
+            <span className="block mt-2 text-text-muted/80">Self-host with Docker. Keep control of your files. No watermarks.</span>
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -203,6 +192,14 @@ export default function Home() {
 
         {/* Bottom divider */}
         <div className="divider-gradient h-px" />
+      </section>
+
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <h2 className="text-2xl font-bold mb-3">Find your conversion workflow</h2>
+        <p className="text-text-muted mb-6">Practical guides for stickers, ebooks, datasets and comic archives.</p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {[['tgs', 'TGS stickers to GIF & WebP'], ['kepub', 'EPUB ↔ KEPUB for Kobo'], ['sav', 'SPSS SAV to CSV & Excel'], ['dta', 'Stata DTA to CSV & Excel'], ['cbz', 'ZIP to CBZ & comic PDFs'], ['blp', 'BLP textures to PNG']].map(([id, label]) => <Link key={id} to={`/conversions/${id}/`} className="rounded-xl border border-gray-700/60 bg-surface-light/30 p-4 hover:border-primary text-text">{label} <span aria-hidden="true">→</span></Link>)}
+        </div>
       </section>
 
       {/* ────────────── Screenshots ────────────── */}
@@ -358,8 +355,8 @@ export default function Home() {
             {[
               {
                 icon: FaLock,
-                title: '100% Private',
-                desc: 'Your files never leave your machine. Full privacy with zero third-party uploads. Perfect for sensitive documents and proprietary data.',
+                title: 'Your Infrastructure',
+                desc: 'Process files on your own instance. Choose where it runs and who can access it, whether on your hardware or a hosting provider.',
               },
               {
                 icon: FaBolt,
@@ -368,8 +365,8 @@ export default function Home() {
               },
               {
                 icon: FaInfinity,
-                title: 'No Limits',
-                desc: 'No file size caps, no watermarks, no rate limits, no paid tiers. Convert as much as you need, as often as you need.',
+                title: 'No Per-Conversion Fees',
+                desc: 'Free software with no watermarks or paid feature tiers. Your hardware, storage and deployment settings determine practical limits.',
               },
             ].map((item) => {
               const Icon = item.icon
@@ -435,55 +432,9 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="overflow-x-auto rounded-2xl border border-gray-700/50 bg-surface-light/30 backdrop-blur-sm">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-gray-700/50">
-                  <th className="text-left px-6 py-4 font-semibold text-text-muted">Service</th>
-                  <th className="px-6 py-4 font-semibold text-text-muted text-center">No Size Limits</th>
-                  <th className="px-6 py-4 font-semibold text-text-muted text-center">Private</th>
-                  <th className="px-6 py-4 font-semibold text-text-muted text-center">Free API</th>
-                  <th className="px-6 py-4 font-semibold text-text-muted text-center">SSO</th>
-                </tr>
-              </thead>
-              <tbody>
-                {competitors.map((c) => {
-                  const isTransmute = c.name === 'Transmute'
-                  return (
-                    <tr
-                      key={c.name}
-                      className={`border-b border-gray-700/30 last:border-b-0 ${
-                        isTransmute ? 'bg-primary/5' : ''
-                      }`}
-                    >
-                      <td className={`px-6 py-4 font-medium ${isTransmute ? 'text-primary font-bold' : 'text-text'}`}>
-                        {c.name}
-                      </td>
-                      <td className="px-6 py-4 text-center">
-                        {c.noSizeLimit
-                          ? <FaCheck className="inline h-4 w-4 text-green-400" />
-                          : <FaXmark className="inline h-4 w-4 text-red-400/60" />}
-                      </td>
-                      <td className="px-6 py-4 text-center">
-                        {c.private
-                          ? <FaCheck className="inline h-4 w-4 text-green-400" />
-                          : <FaXmark className="inline h-4 w-4 text-red-400/60" />}
-                      </td>
-                      <td className="px-6 py-4 text-center">
-                        {c.freeApi
-                          ? <FaCheck className="inline h-4 w-4 text-green-400" />
-                          : <FaXmark className="inline h-4 w-4 text-red-400/60" />}
-                      </td>
-                      <td className="px-6 py-4 text-center">
-                        {c.sso
-                          ? <FaCheck className="inline h-4 w-4 text-green-400" />
-                          : <FaXmark className="inline h-4 w-4 text-red-400/60" />}
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
+          <div className="grid sm:grid-cols-2 gap-4">
+            <Link to="/compare/convertx/" className="rounded-xl border border-gray-700 p-6 hover:border-primary"><h3 className="text-xl font-semibold mb-3">Transmute vs ConvertX</h3><p className="text-text-muted">Compare two self-hosted converters by workflow, formats and deployment.</p></Link>
+            <Link to="/compare/cloudconvert/" className="rounded-xl border border-gray-700 p-6 hover:border-primary"><h3 className="text-xl font-semibold mb-3">A self-hosted CloudConvert alternative</h3><p className="text-text-muted">Understand the tradeoffs between running your own converter and a hosted service.</p></Link>
           </div>
         </div>
       </section>

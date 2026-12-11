@@ -36,8 +36,8 @@
     <link rel="preload" as="image" href="/icons/beaker-red-bg.png" />
 
     <!-- Primary SEO -->
-    <title data-seo="title">Self-Hosted File Converter & Compressor for Images, Video, Audio & More — Transmute</title>
-    <meta name="description" content="Transmute is a free, open-source, self-hosted file converter and compressor. Convert and compress images, video, audio, data, documents, and 3D models on your own hardware with no file size limits, no watermarks, and full privacy." data-seo="description" />
+    <title data-seo="title">Open-Source, Self-Hosted File Converter — Transmute</title>
+    <meta name="description" content="Convert and compress files on your own server. Transmute is free, open-source software with Docker deployment, a web UI, a REST API and no watermarks." data-seo="description" />
     <meta name="keywords" content="self hosted file converter, self-hosted file converter, file compressor, compress images pdf video, open source file converter, convert images video audio, docker file converter, private file conversion, transmute" />
     <link rel="canonical" href="https://transmute.sh/" data-seo="canonical" />
 
@@ -48,16 +48,16 @@
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://transmute.sh/" data-seo="og:url" />
-    <meta property="og:title" content="Self-Hosted File Converter & Compressor for Images, Video, Audio & More — Transmute" data-seo="og:title" />
-    <meta property="og:description" content="Transmute is a free, open-source, self-hosted file converter and compressor. Convert and compress images, video, audio, data, documents, and 3D models on your own hardware with no file size limits, no watermarks, and full privacy." data-seo="og:description" />
+    <meta property="og:title" content="Open-Source, Self-Hosted File Converter — Transmute" data-seo="og:title" />
+    <meta property="og:description" content="Convert and compress files on your own server. Transmute is free, open-source software with Docker deployment, a web UI, a REST API and no watermarks." data-seo="og:description" />
     <meta property="og:image" content="https://transmute.sh/screenshots/workspace.png" />
     <meta property="og:site_name" content="Transmute" />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:url" content="https://transmute.sh/" data-seo="twitter:url" />
-    <meta name="twitter:title" content="Self-Hosted File Converter & Compressor for Images, Video, Audio & More — Transmute" data-seo="twitter:title" />
-    <meta name="twitter:description" content="Transmute is a free, open-source, self-hosted file converter and compressor. Convert and compress images, video, audio, data, documents, and 3D models on your own hardware with no file size limits, no watermarks, and full privacy." data-seo="twitter:description" />
+    <meta name="twitter:title" content="Open-Source, Self-Hosted File Converter — Transmute" data-seo="twitter:title" />
+    <meta name="twitter:description" content="Convert and compress files on your own server. Transmute is free, open-source software with Docker deployment, a web UI, a REST API and no watermarks." data-seo="twitter:description" />
     <meta name="twitter:image" content="https://transmute.sh/screenshots/workspace.png" />
 
     <!-- Additional SEO signals -->
@@ -98,11 +98,10 @@
         "Document conversion (PDF, DOCX, TXT, Markdown)",
         "Diagram conversion (draw.io to PNG, SVG, PDF)",
         "File compression (images, PDF, audio, video, GIF)",
-        "No file size limits",
         "No watermarks",
         "Docker deployment",
         "REST API with Swagger docs",
-        "7 built-in themes"
+        "Built-in and custom themes"
       ]
     }
     </script>
@@ -117,49 +116,9 @@
     }
     </script>
 
-    <!-- GitHub Pages SPA redirect script -->
-    <script type="text/javascript">
-      // Single Page Apps for GitHub Pages
-      // MIT License - https://github.com/rafgraph/spa-github-pages
-      (function(l) {
-        if (l.search[1] === '/' ) {
-          var decoded = l.search.slice(1).split('&').map(function(s) { 
-            return s.replace(/~and~/g, '&')
-          }).join('?');
-          window.history.replaceState(null, null,
-            l.pathname.slice(0, -1) + decoded + l.hash
-          );
-        }
-      }(window.location))
-    </script>
   </head>
   <body>
     <div id="root"></div>
-
-    <!-- Noscript fallback: gives crawlers content even without JS -->
-    <noscript>
-      <div style="max-width:800px;margin:0 auto;padding:40px 20px;font-family:system-ui,sans-serif;color:#f8fafc;background:#0f172a;">
-        <h1>Transmute — Self-Hosted File Converter</h1>
-        <p>Transmute is a free, open-source, self-hosted file converter and compressor that lets you convert and compress images, video, audio, data, documents, and 3D models on your own hardware.</p>
-        <h2>Why Use a Self-Hosted File Converter?</h2>
-        <p>Unlike cloud-based converters, Transmute keeps your files completely private. There are no file size limits, no watermarks, no rate limits, and no paid tiers. Deploy with a single Docker command and start converting.</p>
-        <h2>Supported Conversions</h2>
-        <ul>
-          <li><strong>Image:</strong> PNG, JPG, WebP, SVG, BMP</li>
-          <li><strong>Video:</strong> MKV, MP4, MOV, AVI, WebM</li>
-          <li><strong>Audio:</strong> MP3, WAV, FLAC, AAC, OGG</li>
-          <li><strong>3D Models:</strong> STL, OBJ, PLY, GLB, 3MF, DXF</li>
-          <li><strong>Data:</strong> CSV, JSON, YAML</li>
-          <li><strong>Documents:</strong> PDF, DOCX, TXT, Markdown, HTML</li>
-          <li><strong>Diagrams:</strong> draw.io to PNG, SVG, PDF</li>
-        </ul>
-        <h2>File Compression</h2>
-        <p>Compress images, PDFs, audio, video, and GIFs to make them smaller while keeping the same format, with simple compression levels to balance quality and size.</p>
-        <h2>Quickstart</h2>
-        <p>Deploy in seconds: <code>wget "https://raw.githubusercontent.com/transmute-app/transmute/refs/heads/main/docker-compose.yml" && docker compose up -d</code></p>
-        <p><a href="https://github.com/transmute-app/transmute">View on GitHub</a></p>
-      </div>
-    </noscript>
 
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -10,8 +10,10 @@ import remarkMdxFrontmatter from 'remark-mdx-frontmatter'
 import rehypeHighlight from 'rehype-highlight'
 import {
   CONVERSIONS_METADATA,
+  COMPARE_METADATA,
   DOCS_METADATA,
   formatPageTitle,
+  formatMetadata,
   HOME_METADATA,
   normalizeRoutePath,
   toAbsoluteUrl,
@@ -73,23 +75,9 @@ function applyRouteMetadata(html: string, metadata: RouteMetadata) {
 interface MediaTypeEntry {
   id?: string
   full_name?: string
+  hide?: boolean
   classification?: string
   description?: string
-}
-
-function toSlug(id: string) { return id.replace(/\//g, '-') }
-
-function formatDetailMetadata(mt: MediaTypeEntry): RouteMetadata {
-  const id = mt.id!
-  const slug = toSlug(id)
-  const fullName = mt.full_name ?? id.toUpperCase()
-  return {
-    title: `${id.toUpperCase()} Converter — Convert ${fullName} Files`,
-    description: mt.description
-      ? `Convert ${id.toUpperCase()} (${fullName}) files with Transmute. ${mt.description}`
-      : `Convert ${id.toUpperCase()} files with Transmute — a free, self-hosted file converter.`,
-    path: normalizeRoutePath(`/conversions/${slug}`),
-  }
 }
 
 async function getPublicRouteMetadata(publicDir: string) {
@@ -119,10 +107,16 @@ async function getPublicRouteMetadata(publicDir: string) {
   )
 
   const formatRouteMetadata = mediaTypes
-    .filter((mt) => mt.id)
-    .map(formatDetailMetadata)
+    .filter((mt) => mt.id && !mt.hide)
+    .map(formatMetadata)
 
-  return [HOME_METADATA, DOCS_METADATA, CONVERSIONS_METADATA, ...docRouteMetadata, ...formatRouteMetadata]
+  const comparisonsDir = path.resolve(process.cwd(), 'src/content/comparisons')
+  const comparisonFiles = await import('node:fs/promises').then((fs) => fs.readdir(comparisonsDir))
+  const comparisonMetadata = await Promise.all(comparisonFiles.filter((file) => file.endsWith('.mdx')).map(async (file) => {
+    const { attributes } = fm<DocFrontMatter>(await readFile(path.join(comparisonsDir, file), 'utf8'))
+    return { title: attributes.title, description: attributes.description ?? COMPARE_METADATA.description, path: `/compare/${file.replace(/\.mdx$/, '')}/` }
+  }))
+  return [COMPARE_METADATA, ...comparisonMetadata, HOME_METADATA, DOCS_METADATA, CONVERSIONS_METADATA, ...docRouteMetadata, ...formatRouteMetadata]
 }
 
 function staticRouteHtmlPlugin(): Plugin {
@@ -157,7 +151,7 @@ function staticRouteHtmlPlugin(): Plugin {
 }
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
   base: '/',
   plugins: [
     mdx({
@@ -166,9 +160,10 @@ export default defineConfig({
       providerImportSource: '@mdx-js/react',
     }),
     react(),
-    staticRouteHtmlPlugin(),
+    ...(!isSsrBuild ? [staticRouteHtmlPlugin()] : []),
   ],
   build: {
+    copyPublicDir: !isSsrBuild,
     rollupOptions: {
       output: {
         codeSplitting: {
@@ -186,4 +181,4 @@ export default defineConfig({
       },
     },
   },
-})
+}))

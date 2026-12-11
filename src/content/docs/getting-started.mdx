@@ -16,7 +16,7 @@ Transmute is a self-hosted file converter. Follow the steps below to get up and 
 
 > **Warning:** Think carefully before exposing Transmute to the public internet. Transmute includes built-in [authentication and per-user data isolation](/docs/authentication), but is designed for trusted networks. If you expose it beyond your LAN, place it behind a reverse proxy with TLS and rate limiting. The maintainers are not responsible for security issues arising from your deployment configuration.
 
-Download the compose file and and start the stack with a single command:
+Download the compose file and start the stack with a single command:
 
 ```bash
 wget "https://raw.githubusercontent.com/transmute-app/transmute/refs/heads/main/docker-compose.yml" && docker compose up -d
@@ -41,7 +41,7 @@ transmute           running (healthy)
 
 > **Tip:** If a container shows `unhealthy`, check its logs with `docker compose logs <service>`.
 
-# Kubernetes
+## Kubernetes
 
 For those who wish to host Transmute on a Kubernetes cluster, an example configuration is available. You can download it to a local folder with the command:
 
@@ -52,13 +52,13 @@ wget "https://raw.githubusercontent.com/transmute-app/transmute/refs/heads/main/
 You cannot, however, use this file immediately as Kubernetes clusters vary widely in configuration. Use the comments in the downloaded file to customize the deployment to match your cluster's storage back-end and ingress provider. Once this is done, you can deploy Transmute to your cluster with a simple:
 
 ```bash
-kubectl apply -f k8s-deployment.yaml
+kubectl apply -f k8s-deployment.yml
 ```
 
-# Tutorials
+## Tutorials
 
 - [Transmute – Konwerter plików z dostępem do API](https://www.kreatywnyprogramista.pl/transmute-konwerter-plikow-z-dostepem-do-api/) - An installation and user guide created specifically for Polish users and developers.
 
-# Libraries
+## Libraries
 
 - [TransmuteNET](https://github.com/michupl22/TransmuteNET) - An open-source library written for .NET 9 and designed to communicate with the Transmute service.

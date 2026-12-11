@@ -1,33 +1,19 @@
-import { useEffect, useState, useMemo } from 'react'
+import { useMemo } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { FaArrowRight, FaDownload, FaArrowLeft } from 'react-icons/fa6'
+import { FaArrowRight, FaDownload } from 'react-icons/fa6'
+import { formatGuides } from '../content/formatGuides'
+import InstallCTA from '../components/InstallCTA'
+import Breadcrumbs from '../components/Breadcrumbs'
+import { formatMetadata } from '../seo'
 import { useSEO } from '../hooks/useSEO'
 import { buildCategoryMetadata, getCategory } from '../lib/categories'
 
-const CONVERSIONS_URL =
-  'https://raw.githubusercontent.com/transmute-app/conversion-compatibility/refs/heads/main/supported_conversions.json'
-const MEDIA_TYPES_URL = '/reference_data/media_types.json'
+import { conversions, mediaTypes } from '../lib/conversionData'
+
 const SAMPLES_BASE_URL =
   'https://github.com/transmute-app/transmute/blob/main/assets/samples'
 const SAMPLES_RAW_URL =
   'https://raw.githubusercontent.com/transmute-app/transmute/refs/heads/main/assets/samples'
-
-interface Conversion {
-  converter_name: string
-  input_format: string
-  output_format: string
-}
-
-interface MediaType {
-  id?: string
-  full_name?: string
-  hide?: boolean
-  classification?: string
-  description?: string
-  extensions?: string[]
-  aliases?: string[]
-  sample_file?: string
-}
 
 /** Convert a format id (e.g. "pdf/a") to a URL-safe slug ("pdf-a"). */
 function toSlug(id: string) { return id.replace(/\//g, '-') }
@@ -38,33 +24,6 @@ function fromSlug(slug: string) { return slug.replace(/-/g, '/') }
 export default function FormatDetail() {
   const { format } = useParams<{ format: string }>()
   const urlSlug = format?.toLowerCase() ?? ''
-
-  const [conversions, setConversions] = useState<Conversion[]>([])
-  const [mediaTypes, setMediaTypes] = useState<MediaType[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-
-  useEffect(() => {
-    Promise.all([
-      fetch(CONVERSIONS_URL).then((r) => {
-        if (!r.ok) throw new Error(`Conversions HTTP ${r.status}`)
-        return r.json() as Promise<Conversion[]>
-      }),
-      fetch(MEDIA_TYPES_URL).then((r) => {
-        if (!r.ok) throw new Error(`Media types HTTP ${r.status}`)
-        return r.json() as Promise<MediaType[]>
-      }),
-    ])
-      .then(([convData, mtData]) => {
-        setConversions(convData)
-        setMediaTypes(mtData)
-        setLoading(false)
-      })
-      .catch((err: Error) => {
-        setError(err.message)
-        setLoading(false)
-      })
-  }, [])
 
   // Try exact match on the slug first, then try converting hyphens to slashes
   const formatId = useMemo(() => {
@@ -79,18 +38,18 @@ export default function FormatDetail() {
     )
     if (inConversions) return slashed
     return urlSlug
-  }, [mediaTypes, conversions, urlSlug])
+  }, [urlSlug])
 
   const mediaType = useMemo(
     () => mediaTypes.find((mt) => mt.id?.toLowerCase() === formatId),
-    [mediaTypes, formatId],
+    [formatId],
   )
 
   const isHidden = mediaType?.hide === true
 
   const categoryMetadata = useMemo(
     () => buildCategoryMetadata(mediaTypes),
-    [mediaTypes],
+    [],
   )
 
   const hiddenIds = useMemo(() => {
@@ -99,7 +58,7 @@ export default function FormatDetail() {
       if (mt.hide && mt.id) set.add(mt.id.toLowerCase())
     }
     return set
-  }, [mediaTypes])
+  }, [])
 
   const outputFormats = useMemo(() => {
     const set = new Set<string>()
@@ -107,7 +66,7 @@ export default function FormatDetail() {
       if (c.input_format.toLowerCase() === formatId) set.add(c.output_format)
     }
     return Array.from(set).sort()
-  }, [conversions, formatId])
+  }, [formatId])
 
   const inputFormats = useMemo(() => {
     const set = new Set<string>()
@@ -115,19 +74,14 @@ export default function FormatDetail() {
       if (c.output_format.toLowerCase() === formatId) set.add(c.input_format)
     }
     return Array.from(set).sort()
-  }, [conversions, formatId])
+  }, [formatId])
 
   const fullName = mediaType?.full_name ?? formatId.toUpperCase()
   const description = mediaType?.description
   const classification = mediaType?.classification
 
-  useSEO({
-    title: `${formatId.toUpperCase()} Converter — Convert ${fullName} Files`,
-    description: description
-      ? `Convert ${formatId.toUpperCase()} (${fullName}) files with Transmute. ${description}`
-      : `Convert ${formatId.toUpperCase()} files to ${outputFormats.length} formats with Transmute — a free, self-hosted file converter.`,
-    path: `/conversions/${toSlug(formatId)}/`,
-  })
+  const guide = formatGuides[formatId]
+  useSEO({ ...formatMetadata(mediaType ?? { id: formatId }), noindex: isHidden || !mediaType })
 
   const hasSampleFile = mediaType?.sample_file !== 'None'
   const sampleFileName = mediaType?.sample_file ?? `${formatId}.${formatId}`
@@ -135,46 +89,6 @@ export default function FormatDetail() {
   const sampleDownloadUrl = `${SAMPLES_RAW_URL}/${sampleFileName}`
   const category = getCategory(categoryMetadata.formatToCategory, formatId)
   const style = categoryMetadata.categoryStyles.get(category) ?? categoryMetadata.OTHER_CATEGORY_STYLE
-
-  if (loading) {
-    return (
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="animate-pulse">
-          {/* Back link skeleton */}
-          <div className="h-4 w-32 bg-surface-light/30 rounded mb-8" />
-          {/* Title skeleton */}
-          <div className="mb-10">
-            <div className="flex items-center gap-4 mb-4">
-              <div className="h-10 w-28 bg-surface-light/40 rounded-lg" />
-              <div className="h-7 w-16 bg-surface-light/30 rounded-full" />
-            </div>
-            <div className="h-5 w-48 bg-surface-light/30 rounded mb-3" />
-            <div className="h-4 w-full max-w-xl bg-surface-light/20 rounded" />
-          </div>
-          {/* Output formats skeleton */}
-          <div className="mb-10">
-            <div className="h-5 w-44 bg-surface-light/30 rounded mb-4" />
-            <div className="flex flex-wrap gap-2">
-              {Array.from({ length: 8 }).map((_, i) => (
-                <div key={i} className="h-8 w-14 bg-surface-light/30 rounded-lg" />
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    )
-  }
-
-  if (error) {
-    return (
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="text-center py-28">
-          <p className="text-red-400 font-medium">Failed to load data</p>
-          <p className="text-text-muted text-sm mt-1">{error}</p>
-        </div>
-      </div>
-    )
-  }
 
   const hasConversions = outputFormats.length > 0 || inputFormats.length > 0
 
@@ -199,20 +113,12 @@ export default function FormatDetail() {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-      {/* Back link */}
-      <Link
-        to="/conversions/"
-        className="inline-flex items-center gap-2 text-text-muted hover:text-white transition-colors mb-8 text-sm"
-      >
-        <FaArrowLeft className="h-3 w-3" />
-        All conversions
-      </Link>
-
+      <Breadcrumbs items={[{ label: 'Home', path: '/' }, { label: 'Conversions', path: '/conversions/' }, { label: formatId.toUpperCase(), path: `/conversions/${toSlug(formatId)}/` }]} />
       {/* Header */}
       <div className="mb-10">
         <div className="flex items-center gap-4 mb-4 flex-wrap">
-          <h1 className="text-4xl sm:text-5xl font-bold text-white font-mono uppercase tracking-wide">
-            .{formatId}
+          <h1 className="text-3xl sm:text-4xl font-bold text-white tracking-tight">
+            {guide ? guide.title : `${formatId.toUpperCase()} file converter`}
           </h1>
           {classification && (
             <span
@@ -226,8 +132,8 @@ export default function FormatDetail() {
         {fullName && fullName !== formatId.toUpperCase() && (
           <p className="text-xl text-text-muted mb-3">{fullName}</p>
         )}
-        {description && (
-          <p className="text-text-muted leading-relaxed max-w-3xl">{description}</p>
+        {(guide?.intro || description) && (
+          <p className="text-text-muted leading-relaxed max-w-3xl">{guide?.intro ?? description}</p>
         )}
 
         {/* Extensions & aliases */}
@@ -252,41 +158,18 @@ export default function FormatDetail() {
           </div>
         )}
 
-        {/* Sample file download */}
-        {hasSampleFile && (
-        <div className="mt-6 flex flex-wrap gap-3">
-          <button
-            onClick={() => {
-              fetch(sampleDownloadUrl)
-                .then((r) => r.blob())
-                .then((blob) => {
-                  const url = URL.createObjectURL(blob)
-                  const a = document.createElement('a')
-                  a.href = url
-                  a.download = sampleFileName
-                  document.body.appendChild(a)
-                  a.click()
-                  a.remove()
-                  URL.revokeObjectURL(url)
-                })
-            }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary/10 text-primary border border-primary/30 hover:bg-primary/20 transition-colors text-sm font-medium cursor-pointer"
-          >
-            <FaDownload className="h-3.5 w-3.5" />
-            Download sample .{formatId} file
-          </button>
-          <a
-            href={sampleViewUrl}
-            target="_blank"
-            rel="noopener"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-text-muted border border-gray-700/50 hover:text-white hover:bg-surface-light/60 transition-colors text-sm font-medium"
-          >
-            View on GitHub
-          </a>
-        </div>
-        )}
       </div>
 
+      <InstallCTA />
+      {guide && <section className="mb-10">
+        <h2 className="text-2xl font-semibold mb-4">How to convert {formatId.toUpperCase()} files</h2>
+        <ol className="list-decimal pl-6 space-y-3 text-text-muted">{guide.steps.map((step) => <li key={step}>{step}</li>)}</ol>
+        <div className="mt-8 space-y-8">{guide.sections.map((section) => <section key={section.title}>
+          <h2 className="text-xl font-semibold mb-3">{section.title}</h2>
+          <p className="text-text-muted leading-relaxed">{section.text}</p>
+        </section>)}</div>
+      </section>}
+      <p className="text-sm text-text-muted mb-6">The lists below describe conversion directions from the published compatibility snapshot. Your instance’s output selector is authoritative for its installed converters.</p>
       {/* Convert FROM this format */}
       {outputFormats.length > 0 && (
         <section className="mb-10">
@@ -358,6 +241,50 @@ export default function FormatDetail() {
           </div>
         </section>
       )}
+        {/* Sample file download */}
+        {hasSampleFile && (
+        <div className="mt-6 flex flex-wrap gap-3">
+          <a
+            href={sampleDownloadUrl}
+            download={sampleFileName}
+            onClick={(event) => {
+              event.preventDefault()
+              fetch(sampleDownloadUrl)
+                .then((r) => { if (!r.ok) throw new Error('Sample unavailable'); return r.blob() })
+                .then((blob) => {
+                  const url = URL.createObjectURL(blob)
+                  const a = document.createElement('a')
+                  a.href = url
+                  a.download = sampleFileName
+                  document.body.appendChild(a)
+                  a.click()
+                  a.remove()
+                  URL.revokeObjectURL(url)
+                })
+                .catch(() => { window.location.href = sampleViewUrl })
+            }}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary/10 text-primary border border-primary/30 hover:bg-primary/20 transition-colors text-sm font-medium cursor-pointer"
+          >
+            <FaDownload className="h-3.5 w-3.5" />
+            Download sample .{formatId} file
+          </a>
+          <a
+            href={sampleViewUrl}
+            target="_blank"
+            rel="noopener"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-text-muted border border-gray-700/50 hover:text-white hover:bg-surface-light/60 transition-colors text-sm font-medium"
+          >
+            View on GitHub
+          </a>
+        </div>
+        )}
+
+      {guide && <nav aria-label="Related formats" className="border-t border-gray-700 pt-6 mt-8">
+        <h2 className="text-lg font-semibold mb-3">Related formats</h2>
+        <div className="flex flex-wrap gap-4">{guide.related.map((id) => (
+          <Link key={id} to={`/conversions/${toSlug(id)}/`} className="text-primary hover:underline">{id.toUpperCase()} conversion guide</Link>
+        ))}</div>
+      </nav>}
     </div>
   )
 }

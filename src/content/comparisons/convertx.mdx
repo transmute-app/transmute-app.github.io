@@ -1,0 +1,44 @@
+---
+title: Transmute vs ConvertX — Self-Hosted File Converters
+description: Compare Transmute and ConvertX for self-hosted file conversion. Evaluate deployment, format coverage, automation and the workflow that fits your files.
+---
+
+# Transmute vs ConvertX
+
+Both Transmute and ConvertX let you run a file converter on your own server. Choose by the files and workflow you actually need: broad format counts alone do not tell you whether a particular conversion will preserve the details you care about.
+
+## At a glance
+
+| Decision | Transmute | ConvertX |
+| --- | --- | --- |
+| Hosting | Self-hosted with Docker; managed hosting through PikaPods | Self-hosted with Docker |
+| Source license | MIT | AGPL-3.0 |
+| Working with files | Web UI for conversion and compression; REST API | Web UI with batch conversion |
+| User access | Local accounts, per-user isolation and OIDC sign-in | Password protection and multiple accounts |
+| Format checks | [Browse conversion directions](/conversions/) | [Review the converter list](https://github.com/C4illin/ConvertX#converters-supported) |
+
+ConvertX's [official README](https://github.com/C4illin/ConvertX) documents its Docker setup, supported converter engines, account controls and environment variables. Check that source for current capabilities; this comparison does not imply that an unlisted feature is unavailable.
+
+## When Transmute is a good fit
+
+Try Transmute if you want file conversion and compression in the same interface, a documented API for automation, or integration with an existing identity provider. Start with the [API reference](/docs/api-reference/) and [OIDC guide](/docs/oidc/) to see whether its workflow suits your environment.
+
+The [format directory](/conversions/) lists conversion directions, rather than implying every format can convert to every other format. For example, Transmute reads [SPSS SAV datasets](/conversions/sav/) but does not write SAV output. Check both input and output before choosing a tool.
+
+## When to evaluate ConvertX
+
+If its listed engines cover a file type you need, test ConvertX alongside Transmute using the same small set of representative files. Its documented batch workflow and multiple accounts may be sufficient for your household or team. Avoid choosing solely by a feature checklist: rendering fidelity and conversion time depend on the file and the underlying engine.
+
+## A practical evaluation checklist
+
+1. Try a normal file, a large file and a file with difficult formatting.
+2. Compare output quality, page order, transparency or data types as appropriate.
+3. Measure processing time and resource usage on the hardware you will actually run.
+4. Check account access, file cleanup, backups and your deployment's network boundaries.
+5. If you automate conversions, validate the complete upload, job and download workflow.
+
+Self-hosting gives you control over the server and also makes you responsible for operating it. Your available CPU, memory and disk space still limit what it can process.
+
+[Install Transmute with Docker](/docs/getting-started/) to evaluate it with your own files.
+
+*Comparison reviewed December 10, 2026. Sources: [ConvertX README and license](https://github.com/C4illin/ConvertX), [Transmute source](https://github.com/transmute-app/transmute) and the linked Transmute documentation.*

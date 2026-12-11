@@ -1,3 +1,5 @@
+import { formatGuides } from './content/formatGuides.ts'
+
 export interface RouteMetadata {
   title: string
   description: string
@@ -9,9 +11,9 @@ export const SITE_URL = 'https://transmute.sh'
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/screenshots/workspace.png`
 
 export const HOME_METADATA: RouteMetadata = {
-  title: 'Self-Hosted File Converter & Compressor for Images, Video, Audio & More',
+  title: 'Open-Source, Self-Hosted File Converter',
   description:
-    'Transmute is a free, open-source, self-hosted file converter and compressor. Convert and compress images, video, audio, data, documents, and 3D models on your own hardware with no file size limits, no watermarks, and full privacy.',
+    'Convert and compress files on your own server. Transmute is free, open-source software with Docker deployment, a web UI, a REST API and no watermarks.',
   path: '/',
 }
 
@@ -45,4 +47,20 @@ export function formatPageTitle(title: string) {
 
 export function toAbsoluteUrl(path: string) {
   return new URL(normalizeRoutePath(path), SITE_URL).toString()
+}
+
+export function formatMetadata(mt: { id?: string; full_name?: string; description?: string }): RouteMetadata {
+  const id = mt.id ?? ''
+  const guide = formatGuides[id]
+  return {
+    title: guide?.title ?? `${id.toUpperCase()} Converter — ${mt.full_name ?? id.toUpperCase()}`,
+    description: guide?.description ?? `Convert ${id.toUpperCase()} files with Transmute, a free, self-hosted file converter. Explore supported input and output formats and install your own instance.`,
+    path: `/conversions/${id.replace(/\//g, '-')}/`,
+  }
+}
+
+export const COMPARE_METADATA: RouteMetadata = {
+  title: 'Compare File Converters: Self-Hosted & Cloud',
+  description: 'Compare Transmute with ConvertX and CloudConvert. Choose a file converter by hosting, conversion workflow, automation and data control.',
+  path: '/compare/',
 }

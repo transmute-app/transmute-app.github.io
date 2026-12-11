@@ -9,9 +9,11 @@
     "check-coverage": "node scripts/check-coverage.js",
     "sort-media-types": "node scripts/sort-media-types.js",
     "add-missing-formats": "node scripts/add-missing-formats.js",
-    "build": "node scripts/generate-seo.js && tsc -b && vite build",
+    "build": "node scripts/generate-seo.js && tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-server && node scripts/prerender.js",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "refresh-conversions": "node scripts/refresh-conversions.js",
+    "check-seo": "node scripts/check-seo.js"
   },
   "dependencies": {
     "@mdx-js/react": "^3.1.1",

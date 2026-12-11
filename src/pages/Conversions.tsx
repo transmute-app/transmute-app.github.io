@@ -1,31 +1,14 @@
-import { useEffect, useState, useMemo } from 'react'
+import { useState, useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { FaArrowRight, FaMagnifyingGlass } from 'react-icons/fa6'
 import { useSEO } from '../hooks/useSEO'
 import { CONVERSIONS_METADATA } from '../seo.ts'
 import { buildCategoryMetadata, getCategory } from '../lib/categories'
+import { conversions, mediaTypes } from '../lib/conversionData'
 
 /** Convert a format id (e.g. "pdf/a") to a URL-safe slug ("pdf-a"). */
 function toSlug(id: string) { return id.replace(/\//g, '-') }
 
-const CONVERSIONS_URL =
-  'https://raw.githubusercontent.com/transmute-app/conversion-compatibility/refs/heads/main/supported_conversions.json'
-const MEDIA_TYPES_URL = '/reference_data/media_types.json'
-
-interface Conversion {
-  converter_name: string
-  input_format: string
-  output_format: string
-}
-
-interface MediaType {
-  id?: string
-  full_name?: string
-  hide?: boolean
-  classification?: string
-  extensions?: string[]
-  aliases?: string[]
-}
 
 function Highlight({ text, query }: { text: string; query: string }) {
   if (!query) return <>{text}</>
@@ -49,38 +32,11 @@ export default function Conversions() {
     path: CONVERSIONS_METADATA.path,
   })
 
-  const [conversions, setConversions] = useState<Conversion[]>([])
-  const [mediaTypes, setMediaTypes] = useState<MediaType[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
   const [search, setSearch] = useState('')
   const [activeCategory, setActiveCategory] = useState<string | null>(null)
-
-  useEffect(() => {
-    Promise.all([
-      fetch(CONVERSIONS_URL).then((response) => {
-        if (!response.ok) throw new Error(`Conversions HTTP ${response.status}`)
-        return response.json() as Promise<Conversion[]>
-      }),
-      fetch(MEDIA_TYPES_URL).then((response) => {
-        if (!response.ok) throw new Error(`Media types HTTP ${response.status}`)
-        return response.json() as Promise<MediaType[]>
-      })
-    ])
-      .then(([conversionData, mediaTypeData]) => {
-        setConversions(conversionData)
-        setMediaTypes(mediaTypeData)
-        setLoading(false)
-      })
-      .catch((err: Error) => {
-        setError(err.message)
-        setLoading(false)
-      })
-  }, [])
-
   const categoryMetadata = useMemo(
     () => buildCategoryMetadata(mediaTypes),
-    [mediaTypes],
+    [],
   )
 
   const fullNameMap = useMemo(() => {
@@ -89,7 +45,7 @@ export default function Conversions() {
       if (mt.id && mt.full_name) map.set(mt.id.toLowerCase(), mt.full_name)
     }
     return map
-  }, [mediaTypes])
+  }, [])
 
   const hiddenIds = useMemo(() => {
     const set = new Set<string>()
@@ -97,7 +53,7 @@ export default function Conversions() {
       if (mt.hide && mt.id) set.add(mt.id.toLowerCase())
     }
     return set
-  }, [mediaTypes])
+  }, [])
 
   // Group by input_format → Set of output_formats
   const grouped = useMemo(() => {
@@ -108,7 +64,7 @@ export default function Conversions() {
       map.get(input_format)!.add(output_format)
     }
     return map
-  }, [conversions, hiddenIds])
+  }, [hiddenIds])
 
   // Flat list enriched with category, sorted by category order then alphabetically
   const entries = useMemo(() => {
@@ -167,66 +123,25 @@ export default function Conversions() {
           Supported Conversions
         </h1>
         <p className="text-text-muted text-lg max-w-2xl mx-auto">
-          Every file format conversion Transmute can perform.
+          Browse supported conversion directions, then install Transmute to process files on your own instance.
         </p>
-        {!loading && !error && (
           <p className="mt-3 text-sm text-text-muted">
             <span className="text-white font-semibold">{totalInputFormats}</span> input
             formats ·{' '}
             <span className="text-white font-semibold">{totalPairs}</span> conversion
             pairs
           </p>
-        )}
       </div>
 
-      {/* Loading state */}
-      {loading && (
-        <>
-          {/* Skeleton controls */}
-          <div className="mb-8 flex flex-col gap-4">
-            <div className="h-11 bg-surface-light/40 rounded-xl animate-pulse" />
-            <div className="flex flex-wrap gap-2">
-              {Array.from({ length: 8 }).map((_, i) => (
-                <div key={i} className="h-8 w-20 bg-surface-light/30 rounded-lg animate-pulse" />
-              ))}
-            </div>
-          </div>
-          {/* Skeleton cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {Array.from({ length: 12 }).map((_, i) => (
-              <div key={i} className="bg-surface-light/40 border border-gray-700/50 rounded-xl p-5 animate-pulse">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="h-5 w-16 bg-surface-light/50 rounded" />
-                  <div className="h-5 w-14 bg-surface-light/30 rounded-full" />
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {Array.from({ length: 4 }).map((_, j) => (
-                    <div key={j} className="h-6 w-12 bg-surface-dark/50 rounded-md" />
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </>
-      )}
-
-      {/* Error state */}
-      {error && (
-        <div className="text-center py-28">
-          <p className="text-red-400 font-medium">Failed to load conversions</p>
-          <p className="text-text-muted text-sm mt-1">{error}</p>
-        </div>
-      )}
-
       {/* Content */}
-      {!loading && !error && (
-        <>
+      <>
           {/* Controls */}
           <div className="mb-8 flex flex-col gap-4">
             {/* Search */}
             <div className="relative">
               <FaMagnifyingGlass className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted h-4 w-4 pointer-events-none" />
               <input
+                aria-label="Search supported formats"
                 type="text"
                 placeholder="Search formats — e.g. mp4, png, docx…"
                 value={search}
@@ -336,8 +251,7 @@ export default function Conversions() {
               })}
             </div>
           )}
-        </>
-      )}
+      </>
     </div>
   )
 }

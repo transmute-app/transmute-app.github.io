@@ -5,15 +5,19 @@ interface SEOProps {
   title: string
   description?: string
   path?: string
+  noindex?: boolean
 }
 
 /**
  * Updates document title, meta description, canonical, and OG tags on route change.
- * Falls back to the static values in index.html when the component unmounts.
+ * Build-time metadata comes from the same route definitions; this handles SPA navigation.
  */
-export function useSEO({ title, description, path }: SEOProps) {
+export function useSEO({ title, description, path, noindex = false }: SEOProps) {
   useEffect(() => {
     const fullTitle = formatPageTitle(title)
+
+    const robots = document.querySelector('meta[name="robots"]')
+    robots?.setAttribute('content', noindex ? 'noindex, follow' : 'index, follow')
 
     // Title
     document.title = fullTitle
@@ -51,5 +55,5 @@ export function useSEO({ title, description, path }: SEOProps) {
       const twUrl = document.querySelector('meta[name="twitter:url"]') as HTMLMetaElement | null
       if (twUrl) twUrl.content = url
     }
-  }, [title, description, path])
+  }, [title, description, path, noindex])
 }

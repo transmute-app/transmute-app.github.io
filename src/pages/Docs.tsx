@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { useParams, Link, useNavigate, useLocation } from 'react-router-dom'
+import { useParams, Link, useLocation } from 'react-router-dom'
 import { useSEO } from '../hooks/useSEO'
 import { DOCS_METADATA } from '../seo.ts'
 import { docs, getDocBySlug } from '../content/docs/index.ts'
@@ -112,7 +112,6 @@ function highlightFirstMatch(nodes: Node[], matchText: string) {
 
 export default function Docs() {
   const { slug } = useParams<{ slug: string }>()
-  const navigate = useNavigate()
   const location = useLocation()
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const contentRef = useRef<HTMLDivElement>(null)
@@ -126,17 +125,11 @@ export default function Docs() {
   }
 
   useSEO({
+    noindex: Boolean(slug && !activeDoc),
     title: activeDoc?.meta.title ? `${activeDoc.meta.title} — Docs` : 'Documentation',
     description: activeDoc?.meta.description ?? DOCS_METADATA.description,
     path: slug ? `/docs/${slug}/` : '/docs/',
   })
-
-  // If no slug selected, redirect to first doc
-  useEffect(() => {
-    if (!slug && docs.length > 0) {
-      navigate(`/docs/${docs[0].slug}/`, { replace: true })
-    }
-  }, [navigate, slug])
 
   useLayoutEffect(() => {
     const params = new URLSearchParams(location.search)
@@ -281,7 +274,16 @@ export default function Docs() {
               ← Back to docs
             </Link>
           </div>
-        ) : null}
+        ) : (
+          <><h1 className="text-4xl font-bold mb-6">Transmute documentation</h1>
+          <p className="text-text-muted mb-8">Install Transmute, configure your instance, and automate file conversions.</p>
+          <div className="grid gap-4 sm:grid-cols-2">{docs.map((entry) => (
+            <Link key={entry.slug} to={`/docs/${entry.slug}/`} className="rounded-xl border border-gray-700 p-5 hover:border-primary">
+              <h2 className="text-lg font-semibold mb-2">{entry.meta.title}</h2>
+              <p className="text-text-muted text-sm">{entry.meta.description}</p>
+            </Link>
+          ))}</div></>
+        )}
       </article>
     </div>
   )

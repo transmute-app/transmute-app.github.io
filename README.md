@@ -13,7 +13,7 @@ Transmute lets you convert images, video, audio, data, documents, 3D models, and
 | Layer | Technology |
 | --- | --- |
 | Framework | React 19 · TypeScript |
-| Build | Vite 7 |
+| Build | Vite 8 |
 | Styling | Tailwind CSS 3 · `@tailwindcss/typography` |
 | Routing | React Router v7 |
 | Docs | @mdx-js/rollup · remark-gfm · rehype-highlight · Pagefind |
@@ -23,7 +23,7 @@ Transmute lets you convert images, video, audio, data, documents, 3D models, and
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) 18+
+- [Node.js](https://nodejs.org/) 20.19+ (or 22.12+)
 - npm (or any compatible package manager)
 
 ### Install & Run
@@ -102,3 +102,13 @@ For issues with the Transmute application itself, please use the [main repositor
 ## License
 
 This project is open source under the [MIT License](https://github.com/transmute-app/transmute/blob/main/LICENSE).
+
+## Static HTML and SEO
+
+`npm run build` builds the browser bundle and a temporary server bundle, then prerenders every sitemap URL using the same React components. Only `dist/` is deployed to GitHub Pages; no runtime Node server is needed. React hydrates the generated content for search, navigation and other interactive features. Unknown URLs use the static, noindex `404.html`.
+
+Conversion pages use the reviewed compatibility snapshot in `src/data/conversions.json`. To update it, run `npm run refresh-conversions`, review the changed directions against the published registry, then run `npm run lint`, `npm run build` and `npm run check-seo`. Builds do not require the registry to be online. Refresh this snapshot when releasing changes to format support; the app instance remains authoritative for its installed converters.
+
+Format-specific editorial content lives in `src/content/formatGuides.ts`. Comparison pages live in `src/content/comparisons/*.mdx` and are discovered automatically for routes, metadata and the sitemap. Check vendor facts and update the review date when editing comparisons.
+
+Install-guide and PikaPods link clicks emit the GA4 `install_click` intent event. No file data, filenames or query strings are included. GA4 key-event configuration is separate from the website; see the [search growth review](docs/seo-review-2026-12-10.md) for baseline evidence and follow-up measurement.

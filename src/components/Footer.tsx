@@ -27,6 +27,7 @@ export default function Footer() {
           <div>
             <h4 className="text-xs font-semibold uppercase tracking-wider text-text-muted mb-3">Resources</h4>
             <ul className="space-y-2 text-sm">
+              <li><Link to="/compare/" className="text-text-muted hover:text-white">Compare file converters</Link></li>
               <li>
                 <Link to="/docs/" className="text-text-muted hover:text-white transition-colors">
                   Documentation

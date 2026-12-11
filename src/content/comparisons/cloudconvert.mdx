@@ -1,0 +1,40 @@
+---
+title: Transmute vs CloudConvert — A Self-Hosted Alternative
+description: Compare self-hosted Transmute with CloudConvert for file conversion. Understand hosting, processing costs, data control and the work of running your own instance.
+---
+
+# Transmute vs CloudConvert
+
+Transmute is a self-hosted alternative to CloudConvert when you want to control the infrastructure that processes your files. CloudConvert is a hosted service when you want a provider to operate that infrastructure for you. The best choice depends on your conversion workflow and who should run it.
+
+## At a glance
+
+| Decision | Transmute | CloudConvert |
+| --- | --- | --- |
+| Processing location | Your own instance, or a host you choose | CloudConvert's hosted infrastructure |
+| Operating the service | You manage deployment and updates; managed hosting is an option | Provider manages the conversion service |
+| Cost model | Free software; hardware and hosting costs remain | Free allowance and paid conversion credits |
+| Automation | REST API on your instance | Hosted conversion API |
+| Choosing formats | [Check supported directions](/conversions/) | Check the provider's supported conversions |
+
+CloudConvert publishes [credit-based pricing](https://cloudconvert.com/pricing) with plan-specific limits. Its [security documentation](https://cloudconvert.com/security) describes encryption, processing isolation and file deletion. Hosted processing is not the same as an absence of privacy safeguards; assess those policies against your requirements.
+
+## When to choose a self-hosted converter
+
+Transmute can fit a local workflow where files should stay on infrastructure you control, or an existing Docker environment where you can allocate resources for conversion. The software does not charge per conversion. Operating a server, storing files and maintaining backups still have costs.
+
+Use the [getting-started guide](/docs/getting-started/) to deploy an instance, then test your actual files. If you are converting statistical data, for example, inspect the [SAV](/conversions/sav/) and [DTA](/conversions/dta/) workflows and verify exported values before integrating the result into analysis.
+
+## When a hosted service may be simpler
+
+A hosted service may suit occasional conversions or a team that does not want to maintain a converter. Compare its current limits, supported formats, processing regions and service commitments with your needs. A self-hosted tool is not automatically faster, cheaper or more secure: the outcome depends on how it is deployed and used.
+
+## Plan a migration around files, not feature counts
+
+Start with a small representative workload. Confirm the conversion direction, compare the output, and measure how much memory, storage and time your instance uses. For automation, adapt the integration to Transmute's [API](/docs/api-reference/); do not assume another provider's requests or job identifiers are interchangeable.
+
+Decide how your team will sign in, how long it should retain files, and who will install updates. Review the [authentication](/docs/authentication/) and [reverse proxy](/docs/reverse-proxy/) documentation before expanding access beyond the intended users.
+
+[Install Transmute](/docs/getting-started/) or [browse supported conversions](/conversions/) to evaluate the fit.
+
+*Comparison reviewed December 10, 2026. Sources: [CloudConvert pricing](https://cloudconvert.com/pricing), [CloudConvert security](https://cloudconvert.com/security), and the linked Transmute documentation. Provider plans can change.*

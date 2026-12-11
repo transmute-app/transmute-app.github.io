@@ -129,6 +129,11 @@ Transmute is a self-hosted alternative to cloud-based file converters like Cloud
 
 const STATIC_PAGES = [
   { path: '/',             changefreq: 'weekly', priority: '1.0', label: 'Home', desc: 'Overview of the self-hosted file converter and compressor.' },
+  { path: '/compare/', changefreq: 'monthly', priority: '0.7', label: 'Compare File Converters', desc: 'Compare Transmute, ConvertX and CloudConvert.' },
+  ...readdirSync(resolve(DOCS, '../comparisons')).filter((file) => file.endsWith('.mdx')).map((file) => {
+    const { attributes } = fm(readFileSync(resolve(DOCS, '../comparisons', file), 'utf8'))
+    return { path: `/compare/${file.replace(/\.mdx$/, '')}/`, changefreq: 'monthly', priority: '0.7', label: attributes.title, desc: attributes.description }
+  }),
   { path: '/docs/',        changefreq: 'weekly', priority: '0.8' },
   { path: '/conversions/', changefreq: 'daily',  priority: '0.9', label: 'Supported Conversions', desc: 'Browse every file format conversion supported by Transmute.' },
 ]

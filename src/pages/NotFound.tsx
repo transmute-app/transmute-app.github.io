@@ -5,6 +5,7 @@ import { useSEO } from '../hooks/useSEO'
 export default function NotFound() {
   useSEO({
     title: 'Page Not Found',
+    noindex: true,
     description: 'The page you are looking for does not exist.',
   })
 

@@ -1,8 +1,10 @@
 import { Routes, Route, useLocation, Navigate } from 'react-router-dom'
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, type ComponentType } from 'react'
 import Layout from './components/Layout'
 import Home from './pages/Home'
+import AnalyticsEvents from './components/AnalyticsEvents'
 
+const Compare = lazy(() => import('./pages/Compare'))
 const Docs = lazy(() => import('./pages/Docs'))
 const Conversions = lazy(() => import('./pages/Conversions'))
 const FormatDetail = lazy(() => import('./pages/FormatDetail'))
@@ -40,14 +42,28 @@ function PageSkeleton() {
   )
 }
 
-function App() {
+export interface AppPages {
+  Docs: ComponentType
+  Conversions: ComponentType
+  FormatDetail: ComponentType
+  Compare: ComponentType
+  NotFound: ComponentType
+}
+
+const lazyPages: AppPages = { Docs, Conversions, FormatDetail, Compare, NotFound }
+
+function App({ pages = lazyPages }: { pages?: AppPages }) {
+  const { Docs, Conversions, FormatDetail, Compare, NotFound } = pages
   return (
     <>
+    <AnalyticsEvents />
     <ScrollToTop />
     <TrailingSlash />
     <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />
+        <Route path="/compare/" element={<Suspense fallback={<PageSkeleton />}><Compare /></Suspense>} />
+        <Route path="/compare/:slug/" element={<Suspense fallback={<PageSkeleton />}><Compare /></Suspense>} />
         <Route path="/docs/" element={<Suspense fallback={<PageSkeleton />}><Docs /></Suspense>} />
         <Route path="/docs/:slug/" element={<Suspense fallback={<PageSkeleton />}><Docs /></Suspense>} />
         <Route path="/conversions/" element={<Suspense fallback={<PageSkeleton />}><Conversions /></Suspense>} />
