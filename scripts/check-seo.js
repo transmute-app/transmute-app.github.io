@@ -12,6 +12,11 @@ const descriptions = new Set()
 for (const route of routes) {
   const html = await readFile(`dist${route}index.html`, 'utf8')
   assert(html.includes(`<link rel="canonical" href="https://transmute.sh${route}"`), `Canonical mismatch: ${route}`)
+  const dropdown = html.match(/<header\b[^>]*>[\s\S]*?<details\b[^>]*>([\s\S]*?)<\/details>/)?.[1]
+  assert(dropdown?.includes('Guides'), `Missing Guides navigation: ${route}`)
+  assert.deepEqual([...dropdown.matchAll(/href="([^"]+)"/g)].map(match => match[1]), [...guidePaths], `Guide links: ${route}`)
+  const currentGuide = dropdown.match(/<a [^>]*aria-current="page"[^>]*>/)?.[0]
+  assert.equal(currentGuide?.match(/href="([^"]+)"/)?.[1], guidePaths.has(route) ? route : undefined, `Current guide: ${route}`)
   const title = html.match(/<title[^>]*>(.*?)<\/title>/s)?.[1]
   assert(title && !titles.has(title), `Missing or duplicate title: ${route}`)
   titles.add(title)
