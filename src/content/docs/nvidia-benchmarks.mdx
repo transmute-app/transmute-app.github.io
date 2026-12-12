@@ -10,6 +10,8 @@ order: 6.5
 
 Raising the preset from Low to High more than doubled conversion time on the CPU for the MKV clip. With NVIDIA enabled, all three presets took about 1.1 seconds.
 
+[Enable NVIDIA acceleration in Docker Compose](/docs/environment-variables/#nvidia-acceleration)
+
 ## File size and quality
 
 At **Medium**, NVIDIA cut elapsed time by 73% on the MKV. The MP4 grew by 0.4%, from 16.47 MB to 16.54 MB. The CPU encode matched the source more closely, with a structural similarity score (SSIM) of 0.9897 versus 0.9814 with NVIDIA.
