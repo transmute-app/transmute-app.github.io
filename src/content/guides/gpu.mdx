@@ -25,9 +25,7 @@ If the same box runs your photo library or other containers, the biggest benefit
 
 Select **MOV input** in the chart. At Medium that clip finished 1.59× as fast, yet it freed up over 44 CPU-seconds per conversion. If another service needs those cores, elapsed time alone misses much of the benefit.
 
-We tested [Transmute db71524](https://github.com/transmute-app/transmute/commit/db715247b26593dd9221b967b1b1d454a02c77db) on December 11, 2026. Each figure uses the median of three serial runs after warm-up. Ratios use unrounded values. We timed probing, conversion and file writes, excluding network and queue time. NVIDIA used NVDEC and NVENC. The presets use different rate controls, so quality can differ.
-
-<a href="/benchmarks/nvidia-video-db71524.csv" download>Download the 102 timings</a> or [review the method and all 12 output formats](/docs/nvidia-benchmarks/#test-method).
+The chart and table use medians from three runs per setting. Timings exclude uploads, queue time and downloads. See [NVIDIA Benchmark Methodology & Results](/docs/nvidia-benchmarks/#test-method) for the hardware, all 12 output formats and the raw data.
 
 ## Enable NVIDIA video encoding
 

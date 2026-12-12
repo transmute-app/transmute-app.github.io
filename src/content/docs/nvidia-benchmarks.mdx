@@ -1,50 +1,80 @@
 ---
-title: NVIDIA video benchmarks
-description: A GeForce RTX 2060 cut conversion time from 4.08 to 1.09 seconds on a Ryzen 7 5700G system. That’s a 3.75× speedup for a 46.6-second MKV to MP4 conversion at Medium.
+title: NVIDIA Benchmark Methodology & Results
+description: Test conditions, encoder settings and validation for 102 Transmute video conversions. Compare 12 output formats and recalculate the results from the raw timings.
 order: 6.5
 ---
 
-# NVIDIA video benchmarks
+# NVIDIA Benchmark Methodology & Results
 
-<PresetChart />
+<a href="/benchmarks/nvidia-video-db71524.csv" download>Download the 102 timed runs (CSV)</a> · [View file sizes and SSIM scores (JSON)](https://github.com/transmute-app/transmute-app.github.io/blob/8245438e79211b85e396bdc7c5c0f611a5be8dc6/src/data/videoBenchmarks.json)
 
-Raising the preset from Low to High more than doubled conversion time on the CPU for the MKV clip. With NVIDIA enabled, all three presets took about 1.1 seconds.
-
-[Enable NVIDIA acceleration in Docker Compose](/guides/gpu-video-conversion/)
-
-## File size and quality
-
-At **Medium**, NVIDIA cut elapsed time by 73% on the MKV. The MP4 grew by 0.4%, from 16.47 MB to 16.54 MB. The CPU encode matched the source more closely, with a structural similarity score (SSIM) of 0.9897 versus 0.9814 with NVIDIA.
-
-At **High**, the 7.45× speedup saved 7.08 seconds per conversion. The file grew by 19%, from 22.03 MB to 26.27 MB.
-
-For the **1080p MOV** at Medium, conversion time fell from 4.13 to 2.60 seconds (1.59×). The NVIDIA file was 20% larger and scored slightly higher on SSIM. The clips differ in content and duration as well as resolution.
-
-SSIM compares decoded frames against the source. A score of 1 means an exact match. We aligned frames by number and measured video only.
-
-## CPU time
-
-For the MKV at Medium, the converter’s child processes used **96.8% less CPU time** with acceleration enabled. Their combined user and system time fell from 37.24 to 1.21 CPU-seconds. This total adds up work across cores, so it can exceed elapsed time.
-
-## Video outputs
-
-NVIDIA finished first for **10 of 12 outputs** at Medium. Nine used H.264 in both modes. Those conversions ran 3.50× to 3.76× as fast with NVIDIA, with less than 0.5% difference in file size in each pair.
-
-<OutputChart />
-
-We used the same 46.6-second MKV for every output except MKV itself, which used the matching M4V. The 12 rows represent different outputs for one clip.
-
-For **FLV, AVI and TS**, changing the acceleration setting also changed the codec. NVIDIA encoded H.264 for all three. Against the CPU’s FLV1 encode, the FLV conversion ran 1.59× as fast and produced a 42% smaller file. The CPU finished sooner and produced smaller files for AVI (MPEG-4 Part 2) and TS (MPEG-2).
+For help choosing a preset or enabling NVENC in Docker, see the [GPU video conversion guide](/guides/gpu-video-conversion/).
 
 ## Test method
 
-We ran Transmute [db71524](https://github.com/transmute-app/transmute/commit/db715247b26593dd9221b967b1b1d454a02c77db) on 11 December 2026 in a Linux amd64 container. The host had an AMD Ryzen 7 5700G (8 cores, 16 threads) and an NVIDIA GeForce RTX 2060 with driver 560.35.03. The container ran FFmpeg 7.1.6 and Python 3.13.18.
+We ran [Transmute db71524](https://github.com/transmute-app/transmute/commit/db715247b26593dd9221b967b1b1d454a02c77db) on December 11, 2026. Each test paired the same input, output format and quality setting with two values of `TRANSMUTE_FFMPEG_ACCEL`, `none` and `nvidia`.
 
-- **Inputs.** We used the [MKV, M4V and MOV sample files](https://github.com/transmute-app/transmute/tree/db715247b26593dd9221b967b1b1d454a02c77db/assets/samples) from that revision. Both modes used the same input and [quality preset](/docs/quality-reference/#ffmpeg-outputs) for each pair.
-- **Encoders.** For H.264, CPU mode used CRF 28, 23 and 18 with the fast, medium and slow presets. NVIDIA used NVDEC for decoding and `h264_nvenc` for encoding, with variable bitrate and CQ 28, 23 and 18. Equal preset names do not guarantee equal quality.
-- **Timing.** After a warm-up in each mode, we ran one job at a time, rotating the test order across three passes. We timed probing, conversion and file writes. Uploads, queue time and downloads were excluded. Speedups use the unrounded median times.
-- **Validation.** We decoded all 34 final outputs and checked frame counts and SSIM. File sizes include audio and container overhead. One MB equals 1,000,000 bytes.
+| Component | Test configuration |
+| --- | --- |
+| CPU | AMD Ryzen 7 5700G, 8 cores and 16 threads |
+| GPU | NVIDIA GeForce RTX 2060, driver 560.35.03 |
+| Container | Linux amd64, FFmpeg 7.1.6, Python 3.13.18 |
 
-These results cover the video output and preset tests on one shared server. We did not control background load or clock speeds. Results may differ on other hardware, with other clips or under concurrent load.
+The [sample files](https://github.com/transmute-app/transmute/tree/db715247b26593dd9221b967b1b1d454a02c77db/assets/samples) cover two clips. The 46.6-second MKV and M4V contain the same 960 × 400 material. The 30.5-second MOV contains different footage at 1920 × 1080. Comparing those clips cannot isolate the effect of resolution.
 
-<a href="/benchmarks/nvidia-video-db71524.csv" download>Download the 102 timed runs (CSV)</a>
+We warmed up each mode with one MKV to MP4 conversion at Medium. We then ran one job at a time, rotating the order of the tests and alternating which mode ran first. The timer covered probing, conversion and file writes. It excluded uploads, queue time and downloads.
+
+## Video outputs
+
+The CSV rows marked `video` cover 12 output formats at Medium. We used `mkv.mkv` for 11 outputs and `m4v.m4v` for the MKV output. Each time in the chart is the median of three runs.
+
+<OutputChart />
+
+Nine pairs used H.264 in both modes. The remaining three changed codecs when we enabled NVIDIA. The software encoders produced MPEG-4 Part 2 for AVI, FLV1 for FLV and MPEG-2 for TS. NVIDIA produced H.264 for all three. Those rows measure the combined effect of the codec and hardware changes.
+
+## Encoder settings
+
+We verified the decoding and encoding paths from the FFmpeg commands. The accelerated runs used NVDEC and `h264_nvenc` with variable bitrate (`-rc vbr -b:v 0`). For H.264, the [Transmute presets](/docs/quality-reference/#ffmpeg-outputs) mapped to these settings.
+
+| Preset | Software H.264 | NVENC H.264 |
+| --- | --- | --- |
+| Low | CRF 28, fast | CQ 28 |
+| Medium | CRF 23, medium | CQ 23 |
+| High | CRF 18, slow | CQ 18 |
+
+CRF and CQ use different rate controls. Matching their numeric values does not guarantee the same bitrate or visual quality.
+
+## File size and quality
+
+We decoded the final output from each of the 34 configurations and checked frame counts. For structural similarity (SSIM), we aligned decoded video frames by frame number and compared them with the source. A score of 1 indicates identical frames. Audio and container overhead count toward file size. One MB equals 1,000,000 bytes.
+
+The JSON contains one entry per input, output and preset. Each entry includes median elapsed seconds, size in MB and the final output’s SSIM for both modes. The CSV records individual timings and byte counts.
+
+## CPU time
+
+The `cpu_seconds` column sums user and system time across the converter’s child processes. Several cores can work simultaneously, so this value can exceed the elapsed time in `seconds`. To calculate the percentage reduction in CPU work, divide the median NVIDIA CPU time by the median software CPU time, subtract that fraction from 1 and multiply by 100.
+
+## Recalculate the results
+
+The `preset` group adds five MP4 tests to the twelve in `video`. It covers Low and High for MKV and all three presets for MOV. **MKV to MP4 at Medium is in the video group.** Together the groups contain 17 pairs × 2 modes × 3 repetitions. Warm-ups are excluded.
+
+Save the CSV beside this Python script and run it with Python 3. It groups both sets of rows by source, output and quality. Each speedup divides the median software time by the median NVIDIA time before rounding.
+
+```python
+import csv
+from collections import defaultdict
+from statistics import median
+
+times = defaultdict(lambda: {"none": [], "nvidia": []})
+with open("nvidia-video-db71524.csv", newline="") as data:
+    for row in csv.DictReader(data):
+        key = row["source"], row["output"], row["quality"]
+        times[key][row["mode"]].append(float(row["seconds"]))
+
+for key, modes in sorted(times.items()):
+    cpu = median(modes["none"])
+    gpu = median(modes["nvidia"])
+    print(*key, f"{cpu / gpu:.2f}×")
+```
+
+The server was shared. We did not control background load or clock speeds. These serial timings cannot predict throughput under concurrent load.
