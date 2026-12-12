@@ -1,9 +1,11 @@
 import { Routes, Route, useLocation, Navigate } from 'react-router-dom'
 import { lazy, Suspense, useEffect, type ComponentType } from 'react'
+import guides from './content/guides/metadata.json'
 import Layout from './components/Layout'
 import Home from './pages/Home'
 import AnalyticsEvents from './components/AnalyticsEvents'
 
+const Guide = lazy(() => import('./pages/Guide'))
 const Compare = lazy(() => import('./pages/Compare'))
 const Docs = lazy(() => import('./pages/Docs'))
 const Conversions = lazy(() => import('./pages/Conversions'))
@@ -46,14 +48,15 @@ export interface AppPages {
   Docs: ComponentType
   Conversions: ComponentType
   FormatDetail: ComponentType
+  Guide: ComponentType<{ guide: (typeof guides)[number] }>
   Compare: ComponentType
   NotFound: ComponentType
 }
 
-const lazyPages: AppPages = { Docs, Conversions, FormatDetail, Compare, NotFound }
+const lazyPages: AppPages = { Docs, Conversions, FormatDetail, Compare, Guide, NotFound }
 
 function App({ pages = lazyPages }: { pages?: AppPages }) {
-  const { Docs, Conversions, FormatDetail, Compare, NotFound } = pages
+  const { Docs, Conversions, FormatDetail, Compare, Guide, NotFound } = pages
   return (
     <>
     <AnalyticsEvents />
@@ -62,6 +65,8 @@ function App({ pages = lazyPages }: { pages?: AppPages }) {
     <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />
+        {guides.map(guide => <Route key={guide.path} path={guide.path}
+          element={<Suspense fallback={<PageSkeleton />}><Guide guide={guide} /></Suspense>} />)}
         <Route path="/compare/" element={<Suspense fallback={<PageSkeleton />}><Compare /></Suspense>} />
         <Route path="/compare/:slug/" element={<Suspense fallback={<PageSkeleton />}><Compare /></Suspense>} />
         <Route path="/docs/" element={<Suspense fallback={<PageSkeleton />}><Docs /></Suspense>} />

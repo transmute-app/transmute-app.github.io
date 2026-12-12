@@ -1,0 +1,48 @@
+.guide-hero { align-items: center; grid-template-columns: 1.2fr 1fr; }
+.guide-hero > div, .guide-preview { min-width: 0; }
+.guide-preview {
+  border: 1px solid #354056;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #101a2c;
+  box-shadow: 0 24px 64px #050a1633;
+}
+.guide-preview figcaption, .guide-preview li { display: flex; align-items: center; gap: 14px; }
+.guide-preview figcaption { background: #1a253a; padding: 18px 24px; font-weight: 650; font-size: 14px; }
+.guide-preview figcaption svg { color: #fb8279; }
+.guide-preview ol { padding: 6px 24px; }
+.guide-preview li { padding: 22px 0; font-size: 14px; }
+.guide-preview li + li, .guide-related a + a { border-top: 1px solid #ffffff12; }
+.guide-preview li span { font: 12px ui-monospace, monospace; color: #98a7bf; }
+.guide-preview li strong { font-weight: 550; }
+.guide-preview li code { color: #8bd8bf; margin-left: auto; text-align: right; font-size: 13px; overflow-wrap: anywhere; }
+.guide-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 8%;
+  align-items: start;
+  padding: 52px 0 64px;
+  border-top: 1px solid #ffffff16;
+  scroll-margin-top: 60px;
+}
+.guide-body .doc-prose { min-width: 0; font-size: 16px; }
+.guide-body .doc-prose > h2:first-child { margin-top: 0; padding-top: 0; }
+.guide-body figure:not(.video-bench) { margin: 28px 0; }
+.guide-body figure img { width: 100%; height: auto; border: 1px solid #354056; border-radius: 12px; }
+.guide-body figure:not(.video-bench) figcaption { margin-top: 10px; font-size: 13px; color: #aab9cf; }
+.guide-related { position: sticky; top: 100px; }
+.guide-related h2 { margin-bottom: 12px; }
+.guide-related a { display: flex; align-items: center; justify-content: space-between; padding: 15px 0; color: #cdd7e6; font-size: 14px; }
+.guide-related svg { font-size: 11px; color: #9daac1; }
+.guide-related a:hover { color: #fb8279; }
+@media (max-width: 900px) {
+  .guide-body { grid-template-columns: minmax(0, 1fr); gap: 42px; }
+  .guide-related { position: static; }
+}
+@media (max-width: 760px) {
+  .guide-hero { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-bottom: 40px; }
+  .guide-body { padding-block: 36px; }
+  .guide-preview ol { padding-inline: 16px; }
+  .guide-preview li { font-size: 13px; gap: 8px; padding: 16px 0; }
+  .guide-preview li code { font-size: 12px; }
+}

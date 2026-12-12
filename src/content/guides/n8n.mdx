@@ -1,0 +1,27 @@
+## Import the sample workflow
+
+Download the <a href="/examples/transmute-n8n.json" download>workflow JSON</a>. In the n8n editor, open the workflow menu, choose **Import from File** and select the JSON. The workflow starts manually. It uses built-in nodes and contains no API key.
+
+The first HTTP Request downloads a [public sample PNG](https://transmute.sh/icons/beaker-red-bg.png) from transmute.sh without authentication. The other three requests go to your instance. You can replace the sample node with a source that returns a PNG in the binary field `data`.
+
+## Connect your instance
+
+1. Check the addresses in **Upload PNG**, **Convert to WebP** and **Download WebP**. The default `http://localhost:3313` works when n8n runs directly on the same host as Transmute.
+2. In separate containers on a shared Docker network, replace that prefix in all three nodes with `http://transmute:3313` if your service is named `transmute`. For a remote instance use its HTTPS address. Preserve the path and expression on the download node.
+3. Create a key in [Account → API Keys](/docs/authentication/#api-keys). In n8n, create a **Header Auth** credential with name `Authorization` and value `Bearer YOUR_API_KEY`, replacing the placeholder. Select it on the three Transmute requests only. Leave **Fetch sample PNG** unauthenticated.
+
+## Run and inspect the nodes
+
+Choose **Execute Workflow**. Check the output of each [HTTP Request node](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.httprequest/) before attaching storage or messaging nodes.
+
+| Node | What it sends | Expected output |
+| --- | --- | --- |
+| Upload PNG | Multipart field `file` from binary `data` | `metadata.id` and supported formats |
+| Convert to WebP | Uploaded ID, `webp` and `medium` | A new `id` for the converted file |
+| Download WebP | The converted ID in the URL | WebP in binary `data` |
+
+Open the last node’s **Binary** output to download the WebP. To save it automatically, connect a storage node that reads the `data` binary field. Review n8n execution retention before sending private files through the workflow.
+
+## If a request fails
+
+A connection refusal usually means the n8n worker cannot reach the host or port. A 401 response means you should check the credential and Bearer prefix. If the upload has no file, inspect the incoming binary field name. For other formats, check `metadata.compatible_formats` before changing the [conversion request](/file-conversion-api/).

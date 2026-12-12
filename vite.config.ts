@@ -112,7 +112,8 @@ async function getRouteMetadata() {
 
   const comparisonEntries = JSON.parse(await readFile(path.resolve(process.cwd(), 'src/content/comparisons/metadata.json'), 'utf8')) as Array<{ slug: string; title: string; description: string }>
   const comparisonMetadata = comparisonEntries.map((entry) => ({ title: entry.title, description: entry.description, path: `/compare/${entry.slug}/` }))
-  return [COMPARE_METADATA, ...comparisonMetadata, HOME_METADATA, DOCS_METADATA, CONVERSIONS_METADATA, ...docRouteMetadata, ...formatRouteMetadata]
+  const guides: RouteMetadata[] = JSON.parse(await readFile(path.resolve(process.cwd(), 'src/content/guides/metadata.json'), 'utf8'))
+  return [...guides, COMPARE_METADATA, ...comparisonMetadata, HOME_METADATA, DOCS_METADATA, CONVERSIONS_METADATA, ...docRouteMetadata, ...formatRouteMetadata]
 }
 
 function staticRouteHtmlPlugin(): Plugin {

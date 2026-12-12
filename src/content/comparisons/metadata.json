@@ -1,20 +1,137 @@
 [
   {
-    "slug": "cloudconvert",
-    "name": "CloudConvert",
-    "title": "Transmute vs CloudConvert \u2014 A Self-Hosted Alternative",
-    "description": "Leave conversion credits behind. Convert, compress and automate on your own infrastructure with Transmute, an open-source alternative to CloudConvert.",
-    "eyebrow": "Coming from the cloud",
-    "headline": "Leave conversion credits behind.",
-    "summary": "Bring file conversion onto your infrastructure. Get a web workspace and REST API with no per-conversion software fees."
-  },
-  {
     "slug": "convertx",
     "name": "ConvertX",
-    "title": "Transmute vs ConvertX \u2014 More Than File Conversion",
-    "description": "Give your self-hosted setup a complete file workspace. Compare Transmute and ConvertX, and explore conversion, compression, a REST API and OIDC sign-in.",
-    "eyebrow": "Already self-hosting",
-    "headline": "Choose an output for every file.",
-    "summary": "Set formats and quality per file, run a mixed batch, and use dedicated compression controls. Add API keys and OIDC sign-in when you need them."
+    "title": "ConvertX Alternative with a REST API and OIDC",
+    "description": "Compare Transmute and ConvertX for self-hosted file conversion. See how mixed batches, API authentication, sign-in and Docker deployment differ.",
+    "eyebrow": "Self-hosted",
+    "headline": "Different formats.",
+    "accent": "One batch.",
+    "summary": "Both tools run in Docker. Transmute lets you pick a different output for each file, connect scripts with API keys and sign in through an OIDC provider.",
+    "rows": [
+      ["Batch controls", "Choose an output and quality per file in a single run", "Choose a target format and converter for the selection"],
+      ["Automation", "Bearer API keys and an OpenAPI schema", "HTTP routes used by the web app with cookie authentication"],
+      ["Sign-in", "Local accounts or OIDC single sign-on", "Local accounts with email and password"],
+      ["Deployment", "Docker Compose or managed hosting on PikaPods", "Self-hosted Docker container"],
+      ["License", "MIT", "AGPL-3.0"]
+    ],
+    "other": "You already run ConvertX and usually send a group of files to one target format. Its converter selection is useful when several engines handle the same job.",
+    "own": "Your team needs separate output settings for each file or wants to call the same service from scripts using individual API keys.",
+    "trial": "Try a PNG, DOCX and MOV together. Choose WebP, PDF and MP4 respectively, then check the results in one ZIP. Test any specialist formats you rely on before moving your workflow.",
+    "guide": "/guides/batch-file-conversion/",
+    "guideLabel": "Try a mixed batch",
+    "sources": [["ConvertX project and setup", "https://github.com/C4illin/ConvertX"], ["ConvertX source", "https://github.com/C4illin/ConvertX/tree/main/src"]]
+  },
+  {
+    "slug": "vert",
+    "name": "VERT",
+    "title": "VERT.sh Alternative for Self-Hosted File Conversion",
+    "description": "Compare VERT.sh browser conversion with Transmute on your server. Explore local processing, video offload, Docker deployment and repeatable API workflows.",
+    "eyebrow": "Browser",
+    "headline": "Your browser",
+    "accent": "or your server?",
+    "summary": "VERT can convert files directly on your device. Transmute sends the work to your own server so a phone, laptop and automated workflow can share the same converters.",
+    "rows": [
+      ["Where files go", "Uploads go to your Transmute instance", "Browser conversions use WebAssembly on your device"],
+      ["Video", "FFmpeg on your host with optional NVIDIA acceleration", "In-browser video where supported, with a server option for other jobs"],
+      ["Getting started", "Deploy with Docker or use PikaPods", "Open vert.sh or host the web app yourself"],
+      ["Repeat work", "Call the REST API or save default output settings", "Select files and outputs in the browser"],
+      ["License", "MIT", "AGPL-3.0"]
+    ],
+    "other": "You want a quick conversion on a capable device. For a supported local conversion, the file can stay on that device and you can skip server setup.",
+    "own": "You work from several devices or want to schedule conversions on a server. You can give scripts API keys and handle video encoding on the server’s GPU.",
+    "trial": "Try a large video from your usual device. Include the upload and download in your timing. For VERT, check whether the selected conversion uses the browser or a video server. You can host VERT’s video daemon yourself.",
+    "guide": "/guides/docker-file-converter/",
+    "guideLabel": "Run a local server",
+    "sources": [["VERT processing and hosting", "https://github.com/VERT-sh/VERT"], ["VERT video daemon", "https://github.com/VERT-sh/vertd"]]
+  },
+  {
+    "slug": "cloudconvert",
+    "name": "CloudConvert",
+    "title": "Self-Hosted CloudConvert Alternative with a REST API",
+    "description": "Compare CloudConvert jobs and credits with Transmute’s self-hosted REST API. Follow a PNG to WebP example and decide where to run recurring conversions.",
+    "eyebrow": "Cloud API",
+    "headline": "Leave conversion",
+    "accent": "credits behind.",
+    "summary": "Run conversions on infrastructure you choose. Transmute includes a browser workspace and a REST API with no per-conversion software fees.",
+    "rows": [
+      ["Processing", "On your Transmute instance", "On CloudConvert infrastructure"],
+      ["Costs", "You cover compute, storage and maintenance", "Free allowance, then conversion credits"],
+      ["API workflow", "Upload a file, convert by ID and download the output", "Compose import, conversion and export tasks into a job"],
+      ["Completion", "The direct conversion request returns the output ID when ready", "Track job status or receive a webhook"],
+      ["Capacity", "Depends on the resources you provision", "Managed service with plan limits"]
+    ],
+    "other": "Your app depends on cloud storage integrations or webhooks, or you want a provider to handle bursts of work without maintaining workers yourself.",
+    "own": "You have spare server capacity, run repeated jobs or want to keep file storage and processing on your own network.",
+    "trial": "Port one small job first. Replace the import task with a multipart upload, send its ID to the conversion endpoint and download the returned file. Budget for your own storage and compute when comparing costs.",
+    "guide": "/file-conversion-api/",
+    "guideLabel": "Run the API example",
+    "sources": [["CloudConvert jobs", "https://cloudconvert.com/docs/api-reference/jobs"], ["CloudConvert credits", "https://cloudconvert.com/pricing"]]
+  },
+  {
+    "slug": "convertio",
+    "name": "Convertio",
+    "title": "Self-Hosted Convertio Alternative for Private Files",
+    "description": "Compare Convertio and Transmute for one-off uploads and repeat batches. Check where files are processed, when results expire and who manages storage.",
+    "eyebrow": "Online uploads",
+    "headline": "Choose where",
+    "accent": "files stay.",
+    "summary": "Convertio processes uploads in the cloud. With Transmute you run the converter on a host you choose and decide how long to keep the results.",
+    "rows": [
+      ["Setup", "Deploy an instance, then open the workspace", "Open the converter website"],
+      ["Processing", "Compute and storage on your server", "Cloud processing managed by Convertio"],
+      ["Retention", "Configure automatic cleanup on your instance", "Convertio reports deleting inputs after conversion and outputs after 24 hours, with earlier manual deletion available"],
+      ["Automation", "REST API on your instance", "Hosted conversion API"]
+    ],
+    "other": "You occasionally need a format that Convertio supports and want to convert it online without maintaining software or storage.",
+    "own": "You regularly convert internal documents and need control over the server, account access and cleanup policy.",
+    "trial": "Try a non-sensitive document first. Compare the resulting fonts, page breaks and file size. Then check whether the download will still be available when the next person in your workflow needs it.",
+    "guide": "/docs/settings-reference/#cleanup-ttl",
+    "guideLabel": "Configure file cleanup",
+    "sources": [["Convertio cloud processing", "https://convertio.co/"], ["Convertio file retention", "https://convertio.co/security/"]]
+  },
+  {
+    "slug": "zamzar",
+    "name": "Zamzar",
+    "title": "Zamzar Alternative for Self-Hosted File Automation",
+    "description": "Compare Zamzar’s web, desktop and hosted API options with Transmute. Learn how to run file conversion jobs in n8n on your own infrastructure.",
+    "eyebrow": "Hosted workflows",
+    "headline": "Automate the",
+    "accent": "next upload.",
+    "summary": "Zamzar offers a hosted service with web, desktop and API options. Transmute gives your team a browser workspace and an API on the same server.",
+    "rows": [
+      ["Everyday use", "Open your instance from a browser", "Use the website or Windows and Mac desktop apps"],
+      ["Developer access", "Send requests to your own REST endpoint", "Connect to the hosted Zamzar API"],
+      ["Operations", "You manage server updates, storage and backups", "Zamzar operates the conversion service"],
+      ["Workflow example", "Import an n8n workflow and supply a Transmute API key", "Use the provider’s API examples to submit jobs"]
+    ],
+    "other": "You want desktop shortcuts on Windows or Mac, or you prefer integrating a hosted conversion API into your app.",
+    "own": "You already run n8n and want to pass a file from an internal system to a conversion service on the same network.",
+    "trial": "Take a recurring image task. Send a sample PNG through your automation, retrieve a WebP and pass it to the next step. Check that your workflow runner can reach the service and store its credentials.",
+    "guide": "/integrations/n8n/",
+    "guideLabel": "Get the n8n workflow",
+    "sources": [["Zamzar apps", "https://www.zamzar.com/"], ["Zamzar API", "https://developers.zamzar.com/"]]
+  },
+  {
+    "slug": "handbrake",
+    "name": "HandBrake",
+    "title": "HandBrake Alternative for Self-Hosted Video Conversion",
+    "description": "Compare HandBrake video controls with Transmute’s browser workspace and API. See measured CPU and NVIDIA encoding times for MKV to MP4 in Transmute.",
+    "eyebrow": "Video encoding",
+    "headline": "Video conversion",
+    "accent": "from any browser.",
+    "summary": "HandBrake gives you detailed video controls on your computer. Transmute runs on your server and handles images, audio and documents alongside video.",
+    "rows": [
+      ["Interface", "Web workspace and REST API", "Desktop application and command line"],
+      ["Encoding controls", "Format-specific quality levels", "Device presets, filters, audio and subtitle controls"],
+      ["Batch processing", "Mix video with other file types in a batch", "Queue video encodes"],
+      ["Hardware", "Optional NVIDIA H.264 encoding on the server", "Hardware encoders depend on your platform and device"]
+    ],
+    "other": "You need precise control over cropping, subtitles, audio tracks or device presets for a video library.",
+    "own": "You want to submit conversions from a browser or script and share the same server with people who also convert documents and images.",
+    "trial": "In our Transmute test, a 46.6-second MKV took 4.08 seconds on a Ryzen 7 5700G and 1.09 seconds on an RTX 2060 at Medium. We measured Transmute in both runs. To compare with HandBrake, match the codec and resolution, then check quality and file size as well as time.",
+    "guide": "/guides/gpu-video-conversion/",
+    "guideLabel": "Reproduce the GPU setup",
+    "sources": [["HandBrake features", "https://handbrake.fr/features.php"], ["HandBrake project", "https://github.com/HandBrake/HandBrake"]]
   }
 ]

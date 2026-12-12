@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom'
+import guides from '../content/guides/metadata.json'
 import { FaGithub } from 'react-icons/fa6'
 
 export default function Footer() {
   return (
     <footer className="border-t border-gray-800/60 bg-surface-dark">
       <div className="site-container py-12">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 mb-10">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-10">
           {/* Brand */}
           <div>
             <div className="flex items-center gap-2 mb-3">
@@ -43,6 +44,15 @@ export default function Footer() {
                   Contributing
                 </a>
               </li>
+            </ul>
+          </div>
+
+          <div>
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-text-muted mb-3">Guides</h2>
+            <ul className="space-y-2 text-sm">
+              {guides.map(guide => <li key={guide.path}>
+                <Link to={guide.path} className="text-text-muted hover:text-white">{guide.label}</Link>
+              </li>)}
             </ul>
           </div>
 

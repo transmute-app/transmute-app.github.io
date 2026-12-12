@@ -1,0 +1,50 @@
+## Start a local workspace
+
+Install [Docker with Compose](https://docs.docker.com/get-docker/) and open a terminal in an empty directory on the computer you’ll use for the first sign-in. This minimal setup binds port 3313 to that computer’s loopback address. It keeps uploads, results and account data in a named volume.
+
+```bash
+cat > compose.yaml <<'YAML'
+services:
+  transmute:
+    image: ghcr.io/transmute-app/transmute:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3313:3313"
+    volumes:
+      - transmute_data:/app/data
+volumes:
+  transmute_data:
+YAML
+docker compose up -d
+docker compose ps
+```
+
+For a server deployment, see the [project Compose file and setup guide](/docs/getting-started/). It includes a health check and optional GPU settings. Use a [reverse proxy with HTTPS](/docs/reverse-proxy/) for remote access.
+
+## Check the service and create your account
+
+Once the container starts, check the readiness endpoint. A `ready` status means the application can reach its database and storage.
+
+```bash
+curl -fsS http://localhost:3313/api/health/ready
+```
+
+If the service is still starting, retry after a few seconds. For persistent errors run `docker compose logs --tail=100 transmute`. If port 3313 is in use, change the **host** port to 3314 in `127.0.0.1:3314:3313` and use 3314 in your browser and curl.
+
+Open [localhost:3313](http://localhost:3313) and choose **Create Admin Account**. Use a strong, unique password. In **Convert**, drop in a PNG and select WebP. Click **Convert**, then download and open the image.
+
+<figure>
+  <img src="/screenshots/previews/workspace-1440.webp" width="2940" height="1620" alt="Transmute workspace with the Convert tab and file drop area." />
+  <figcaption>Drop a local file into the workspace or add a direct URL.</figcaption>
+</figure>
+
+## Keep your files across updates
+
+Back up the volume first. From the same directory, pull the image and recreate the service. Compose reuses the named volume. Removing the volume deletes its data.
+
+```bash
+docker compose pull
+docker compose up -d
+```
+
+After the readiness check passes, confirm you can sign in and see your files. Next, [automate a conversion](/file-conversion-api/) or [configure an NVIDIA GPU](/guides/gpu-video-conversion/).

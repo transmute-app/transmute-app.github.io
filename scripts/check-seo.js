@@ -4,11 +4,19 @@ import { readFile, access } from 'node:fs/promises'
 const sitemap = await readFile('dist/sitemap.xml', 'utf8')
 const routes = [...sitemap.matchAll(/<loc>https:\/\/transmute\.sh([^<]*)<\/loc>/g)].map((m) => m[1])
 assert.equal(routes.length, new Set(routes).size, 'Duplicate sitemap URLs')
+const guides = JSON.parse(await readFile('src/content/guides/metadata.json', 'utf8'))
+const guidePaths = new Set(guides.map(entry => entry.path))
+const comparisons = JSON.parse(await readFile('src/content/comparisons/metadata.json', 'utf8'))
 const titles = new Set()
 const descriptions = new Set()
 for (const route of routes) {
   const html = await readFile(`dist${route}index.html`, 'utf8')
   assert(html.includes(`<link rel="canonical" href="https://transmute.sh${route}"`), `Canonical mismatch: ${route}`)
+  const dropdown = html.match(/<header\b[^>]*>[\s\S]*?<details\b[^>]*>([\s\S]*?)<\/details>/)?.[1]
+  assert(dropdown?.includes('Guides'), `Missing Guides navigation: ${route}`)
+  assert.deepEqual([...dropdown.matchAll(/href="([^"]+)"/g)].map(match => match[1]), [...guidePaths], `Guide links: ${route}`)
+  const currentGuide = dropdown.match(/<a [^>]*aria-current="page"[^>]*>/)?.[0]
+  assert.equal(currentGuide?.match(/href="([^"]+)"/)?.[1], guidePaths.has(route) ? route : undefined, `Current guide: ${route}`)
   const title = html.match(/<title[^>]*>(.*?)<\/title>/s)?.[1]
   assert(title && !titles.has(title), `Missing or duplicate title: ${route}`)
   titles.add(title)
@@ -24,12 +32,12 @@ for (const route of routes) {
       insideLink = true
     }
   }
-  if (route.startsWith('/compare/') || route.startsWith('/conversions/') || route.startsWith('/docs/')) {
+  if (route !== '/') {
     const headings = [...html.matchAll(/<h([1-6])\b/g)].map((match) => Number(match[1]))
     headings.forEach((level, index) => assert(level <= (headings[index - 1] ?? 0) + 1, `Skipped heading level: ${route}`))
   }
   assert.match(html, /<div id="root"><[\s\S]*<h1\b/, `No rendered page content: ${route}`)
-  if (route.startsWith('/conversions/') && route !== '/conversions/' || route.startsWith('/compare/') || route.startsWith('/docs/')) {
+  if (route !== '/' && route !== '/conversions/') {
     const data = [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)].map((match) => JSON.parse(match[1]))
     const breadcrumbs = data.find((entry) => entry['@type'] === 'BreadcrumbList')
     assert(breadcrumbs, `Missing breadcrumbs: ${route}`)
@@ -43,8 +51,49 @@ for (const route of routes) {
     if (match[1].endsWith('/')) await access(`dist${match[1]}index.html`)
   }
 }
-assert(routes.includes('/compare/convertx/'))
-assert(routes.includes('/compare/cloudconvert/'))
+const directory = await readFile('dist/compare/index.html', 'utf8')
+const home = await readFile('dist/index.html', 'utf8')
+const discovery = await readFile('dist/llms.txt', 'utf8')
+for (const { slug, name, guide, sources } of comparisons) {
+  const path = `/compare/${slug}/`
+  assert(routes.includes(path) && directory.includes(`href="${path}"`), `Missing comparison: ${path}`)
+  const html = await readFile(`dist${path}index.html`, 'utf8')
+  const table = html.indexOf('id="side-by-side"')
+  assert(table >= 0 && table < html.indexOf('id="workspace-heading"'), `Missing or misplaced comparison: ${path}`)
+  assert(html.includes(`<th scope="col">${name}</th>`) && html.includes(`href="${guide}"`))
+  assert(sources.length && sources.every(([, url]) => html.includes(`href="${url}"`)))
+}
+for (const path of guidePaths) {
+  assert(routes.includes(path) && home.includes(`href="${path}"`) && discovery.includes(`https://transmute.sh${path}`), `Undiscoverable guide: ${path}`)
+  const html = await readFile(`dist${path}index.html`, 'utf8')
+  assert(html.includes('id="instructions"') && html.includes('<article'), `Missing instructions: ${path}`)
+  for (const match of html.matchAll(/<a [^>]*href="(\/[^"]*)"[^>]*download/g)) await access(`dist${match[1]}`)
+}
+for (const path of routes.filter(path => guidePaths.has(path) || path.startsWith('/compare/'))) {
+  const html = await readFile(`dist${path}index.html`, 'utf8')
+  for (const [, target, anchor] of html.matchAll(/href="(\/[^"?#]*)?#([^"]+)"/g)) {
+    const page = target ? await readFile(`dist${target}index.html`, 'utf8') : html
+    assert(page.includes(`id="${anchor}"`), `Broken section link on ${path}: ${target ?? ''}#${anchor}`)
+  }
+}
+const workflow = JSON.parse(await readFile('dist/examples/transmute-n8n.json', 'utf8'))
+assert.equal(workflow.active, false)
+assert.equal(workflow.nodes[0].type, 'n8n-nodes-base.manualTrigger')
+for (const [index, node] of workflow.nodes.entries()) {
+  assert(!node.credentials && !node.parameters.headerParameters, 'Never publish workflow credentials')
+  if (index) assert.equal(workflow.connections[workflow.nodes[index - 1].name].main[0][0].node, node.name)
+  if (index < 2) assert(!node.parameters.authentication, 'Sample request must be public')
+  else {
+    assert.equal(node.parameters.genericAuthType, 'httpHeaderAuth')
+    assert.match(node.parameters.url, /^=?http:\/\/localhost:3313\/api\//)
+  }
+}
+assert.deepEqual(workflow.nodes.slice(2).map(node => node.parameters.url), [
+  'http://localhost:3313/api/files', 'http://localhost:3313/api/conversions', '=http://localhost:3313/api/files/{{ $json.id }}',
+])
+assert(workflow.nodes[3].parameters.jsonBody.includes('$json.metadata.id'))
+assert.equal(workflow.nodes[4].parameters.options.response.response.responseFormat, 'file')
+console.log(`Verified ${guidePaths.size} guides, ${comparisons.length} comparisons and the n8n workflow.`)
 assert(!routes.includes('/conversions/unsigned/'), 'Hidden format is indexable')
 const tgs = await readFile('dist/conversions/tgs/index.html', 'utf8')
 assert(!tgs.includes('Convert to .<!-- -->tgs'), 'Unsupported TGS output claim')
@@ -91,8 +140,4 @@ for (const route of routes.filter((route) => route.startsWith('/conversions/')))
   }
 }
 assert(pairLinks > 0, 'Missing pair-preserving conversion links')
-for (const competitor of ['cloudconvert', 'convertx']) {
-  const html = await readFile(`dist/compare/${competitor}/index.html`, 'utf8')
-  assert(html.indexOf('id="side-by-side"') < html.indexOf('id="workspace-heading"'), 'Comparison evidence must precede the product showcase')
-}
-console.log(`Conversion flow checks passed for ${pairLinks} supported pair links and comparison section order.`)
+console.log(`Conversion flow checks passed for ${pairLinks} supported pair links.`)

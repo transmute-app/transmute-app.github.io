@@ -1,0 +1,67 @@
+## Convert your first PNG to WebP
+
+You need a [running instance](/guides/docker-file-converter/), Bash, curl and [jq](https://jqlang.org/). Use a fresh directory. Save <a href="/icons/beaker-red-bg.png" download="photo.png">this example PNG</a> as `photo.png` or supply your own.
+
+In **Account → API Keys**, create a key for this script. Copy it while it’s visible. Run the following in Bash and paste the key at the prompt. For a remote server, replace the local address with your instance’s HTTPS URL.
+
+```bash
+base=http://localhost:3313
+read -rsp 'Transmute API key: ' key && echo
+```
+
+This example writes `photo.webp` in the current directory. The first ID identifies the upload. The second identifies the new WebP file.
+
+```bash
+(
+  set -euo pipefail
+  auth="Authorization: Bearer $key"
+  upload=$(curl -fsS -H "$auth" -F 'file=@photo.png' "$base/api/files")
+  id=$(jq -er '.metadata | select(.compatible_formats.webp != null) | .id' <<< "$upload")
+
+  body=$(jq -n --arg id "$id" '{id: $id, output_format: "webp", quality: "medium"}')
+  result=$(curl -fsS -H "$auth" -H 'Content-Type: application/json' \
+    -d "$body" "$base/api/conversions")
+  output=$(jq -er '.id' <<< "$result")
+
+  curl -fsS -H "$auth" "$base/api/files/$output" -o photo.webp
+)
+unset key
+```
+
+Open `photo.webp` to check the result. A conversion request waits for the output. Allow more time for large videos than for small images.
+
+## Use the response to choose a format
+
+The upload response includes `metadata.compatible_formats`. Its keys are the outputs available on your server. A list such as `["low", "medium", "high"]` gives the allowed quality settings. Omit `quality` for an empty list. The example stops before conversion if WebP is missing.
+
+- **401** · Check the [Bearer token](/docs/authentication/#api-keys) and whether the key is still active.
+- **400 during conversion** · Check the output against the upload response and read the error details.
+- **404 on download** · Use the converted ID with the same account. Check whether [cleanup](/docs/settings-reference/#cleanup-ttl) already removed the file.
+
+## Connect your application
+
+Keep the key on your backend or in a workflow credential store. A browser bundle would expose it to visitors. For multiple files, collect the converted IDs and [download a ZIP](/guides/batch-file-conversion/). For a visual workflow, [import the n8n example](/integrations/n8n/).
+
+The [API reference](/docs/api-reference/) covers request bodies and responses. Your instance serves its schema documentation at `/api/docs`. You can also inspect the [published OpenAPI specification](https://github.com/transmute-app/openapi-specifications/blob/main/openapi.json).
+
+## PNG to WebP benchmark
+
+The complete API round trip took **737 ms** on an Apple M4 running Transmute locally. The 1920 × 1280 PNG went from 4,767,276 bytes to 752,820 bytes at Medium. This WebP setting uses lossy compression. Inspect the result at your target display size.
+
+| Request | Median time |
+| --- | ---: |
+| Upload PNG | 188 ms |
+| Convert to WebP | 370 ms |
+| Download WebP | 181 ms |
+
+Each row and the total use independent medians. We ran [Transmute 34d1ce9](https://github.com/transmute-app/transmute/commit/34d1ce906445752094cfda5d9110527db5c8e6f3) directly on macOS with Python 3.13, Pillow 13.0 and libwebp 1.6. We timed one request sequence at a time over loopback, with API key authentication, one warm-up and five measured runs. A remote server adds network time. These figures measure Transmute alone.
+
+<a href="/benchmarks/png-webp-34d1ce9.csv" download>Download the five timings (CSV)</a>
+
+### Measure your own server
+
+Save the <a href="/examples/benchmark-webp.py" download>Python benchmark script</a> and [sample PNG](https://raw.githubusercontent.com/transmute-app/transmute/34d1ce906445752094cfda5d9110527db5c8e6f3/assets/samples/png.png) in the same folder. Use Python 3.10 or newer. The script prompts for your API key and makes six uploads and conversions. The files remain on your instance until you delete them or automatic cleanup runs.
+
+```bash
+python3 benchmark-webp.py http://localhost:3313 png.png > timings.csv
+```
