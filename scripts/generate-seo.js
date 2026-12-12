@@ -135,7 +135,10 @@ Transmute is a self-hosted alternative to cloud-based file converters like Cloud
 
 const STATIC_PAGES = [
   { path: '/',             changefreq: 'weekly', priority: '1.0', label: 'Home', desc: 'Overview of the self-hosted file converter and compressor.' },
-  { path: '/compare/', changefreq: 'monthly', priority: '0.7', label: 'Compare File Converters', desc: 'Compare Transmute, ConvertX and CloudConvert.' },
+  { path: '/compare/', changefreq: 'monthly', priority: '0.7', label: 'Compare File Converters', desc: 'Compare Transmute with self-hosted, browser, desktop and cloud converters.' },
+  ...JSON.parse(readFileSync(resolve(DOCS, '../guides/metadata.json'), 'utf8')).map((entry) => ({
+    path: entry.path, changefreq: 'monthly', priority: '0.8', label: entry.title, desc: entry.description,
+  })),
   ...JSON.parse(readFileSync(resolve(DOCS, '../comparisons/metadata.json'), 'utf8')).map((entry) => ({
     path: `/compare/${entry.slug}/`, changefreq: 'monthly', priority: '0.7', label: entry.title, desc: entry.description,
   })),

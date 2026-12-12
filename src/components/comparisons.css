@@ -205,3 +205,15 @@
 @media (min-width: 761px) {
   .comparison-hero--directory { grid-template-columns: 1.2fr 1fr; }
 }
+
+.comparison-other { flex-wrap: wrap; }
+.comparison-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 42px; margin-block: 44px 30px; }
+.comparison-choice h3, .comparison-trial h3 { font-size: 19px; font-weight: 700; letter-spacing: -.02em; }
+.comparison-choice p, .comparison-trial p { font-size: 15px; line-height: 1.75; color: #b4c0d2; margin-top: 10px; }
+.comparison-trial { background: #151f32; border-radius: 14px; padding: 28px; }
+.comparison-trial p { max-width: 76ch; }
+@media (min-width: 1024px) { .comparison-cards { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 600px) {
+  .comparison-choice { grid-template-columns: 1fr; gap: 22px; }
+  .comparison-trial { padding: 20px; }
+}

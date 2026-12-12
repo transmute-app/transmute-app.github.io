@@ -1,0 +1,35 @@
+## Prepare three files in one workspace
+
+Open [your Transmute instance](/docs/getting-started/) and choose **Convert**. Drop the three files together. Wait for each row to show its available formats. Try these settings for a web release.
+
+| Input | Output | What to check |
+| --- | --- | --- |
+| [Photo in PNG](/conversions/png/) | WebP, Medium | Look for edge artifacts around text or logos. |
+| [Brief in DOCX](/conversions/docx/) | PDF | Check fonts and page breaks on the server. |
+| [Demo in MOV](/conversions/mov/) | MP4, High | Play the result on the target device and check the audio. |
+
+Choose the format on each row. Quality appears only for outputs with quality settings. Use the bulk controls for a group of files that share the same options. If you want smaller files in their original format, start a separate **Compress** batch.
+
+## Download and verify the results
+
+Click **Convert** once. Track individual jobs in **Jobs**. If one fails, check that row’s error and retry just that file. Use **Download All** for the finished outputs, then check each file in its destination app.
+
+<figure>
+  <img src="/screenshots/previews/post-conversion-1440.webp" width="2940" height="1620" alt="Three completed conversions in the workspace, each with a separate download button." />
+  <figcaption>Completed files can be downloaded together or one at a time.</figcaption>
+</figure>
+
+## Automate the next batch
+
+For frequent work in the browser, [save default formats and quality settings](/docs/settings-reference/). For a script, run the [upload and conversion requests](/file-conversion-api/) once per file. Collect the **output** IDs and request a ZIP.
+
+In Bash, set `base` and `key` as in the API guide, then replace the example IDs below. The response goes to `release.zip`.
+
+```bash
+curl -fsS -H "Authorization: Bearer $key" \
+  -H 'Content-Type: application/json' \
+  -d '{"file_ids":["webp-output-id","pdf-output-id","mp4-output-id"]}' \
+  "$base/api/files/batch" -o release.zip
+```
+
+Download before the [cleanup interval](/docs/settings-reference/#cleanup-ttl) expires. Keep original files separately if you’ll need to recreate the batch.

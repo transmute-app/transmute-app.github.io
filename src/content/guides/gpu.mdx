@@ -1,0 +1,41 @@
+## Enable NVIDIA video encoding
+
+Start with a Linux Docker host, an NVIDIA GPU with H.264 NVENC support and a working [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html#configuring-docker). Check that `nvidia-smi` lists the device on the host.
+
+First convert an MKV to MP4 in **Convert** mode at **Medium** with the default CPU settings. Save the result and record its size and elapsed time. Keep that clip for the GPU run.
+
+Merge these settings under the existing `transmute` service in your [Compose file](/guides/docker-file-converter/). Keep the image, storage and port configuration. If you already have an environment section, add the variables to it.
+
+```yaml
+services:
+  transmute:
+    environment:
+      TRANSMUTE_FFMPEG_ACCEL: nvidia
+      NVIDIA_DRIVER_CAPABILITIES: compute,video,utility
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+```
+
+## Verify that the encoder is working
+
+```bash
+docker compose up -d
+docker compose exec transmute nvidia-smi
+```
+
+If the device is missing, check the host driver, toolkit and Docker GPU reservation. On the host, run `nvidia-smi dmon -s u` during a longer MP4 conversion. Watch the encoder column (`enc`). Compatible inputs can also use hardware decoding (`dec`). Short jobs may finish between samples.
+
+Repeat the baseline conversion with the same clip and preset. Compare elapsed time and output size, then inspect fine detail and motion. This setting applies to [supported video conversions](/docs/environment-variables/#nvidia-acceleration). Compression and 3D rendering use separate settings.
+
+## How much faster is the GPU?
+
+On our Ryzen 7 5700G and RTX 2060 test system, the 46.6-second MKV went from 4.08 seconds to 1.09 seconds at Medium. The MP4 grew from 16.47 MB to 16.54 MB. Select MOV to see how a different input changes the result.
+
+<PresetChart />
+
+These are medians from three timed runs per configuration, excluding uploads, queue time and downloads. At High the MKV encode ran 7.45 times as fast, but the output grew by 19%. Check [the test method, source clips and raw timings](/docs/nvidia-benchmarks/#test-method) before extrapolating to your server.

@@ -49,7 +49,7 @@ function createHeading(level: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') {
 }
 
 function Anchor({ href, children, ...props }: ComponentPropsWithoutRef<'a'>) {
-  if (href?.startsWith('/') && !href.startsWith('//')) return <Link to={href} {...props}>{children}</Link>
+  if (href?.startsWith('/') && !href.startsWith('//') && !props.download) return <Link to={href} {...props}>{children}</Link>
   return <a href={href} {...(/^https?:\/\//.test(href ?? '') ? { target: '_blank', rel: 'noopener noreferrer' } : {})} {...props}>{children}</a>
 }
 

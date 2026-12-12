@@ -61,6 +61,6 @@ export function formatMetadata(mt: { id?: string; full_name?: string; descriptio
 
 export const COMPARE_METADATA: RouteMetadata = {
   title: 'Compare File Converters: Self-Hosted & Cloud',
-  description: 'Compare Transmute with ConvertX and CloudConvert. Choose a file converter by hosting, conversion workflow, automation and data control.',
+  description: 'Compare Transmute with ConvertX, VERT, CloudConvert, Convertio, Zamzar and HandBrake. See where files run, how to automate and which tool fits your workflow.',
   path: '/compare/',
 }

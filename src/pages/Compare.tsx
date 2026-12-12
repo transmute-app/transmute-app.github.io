@@ -44,9 +44,9 @@ function ClosingCTA() {
 }
 
 const features = [
-  { name: 'Convert & compress', icon: FaSliders, title: 'Choose settings per file.', text: 'Give each file its own output format and quality, then run the batch. Switch to Compress to reduce file size without changing formats.', image: 'workspace.png', alt: 'Transmute workspace with Convert and Compress modes and a file upload area.', link: '/conversions/', linkLabel: 'Explore supported formats' },
-  { name: 'Keep files organized', icon: FaFileLines, title: 'Reuse files you’ve already uploaded.', text: 'Browse your uploads and outputs, preview a file, or download it again. Set cleanup rules to control how long files stay on the server.', image: 'files.png', alt: 'Transmute file library with uploaded and converted files.', link: '/docs/settings-reference/', linkLabel: 'Explore the documentation' },
-  { name: 'Follow every job', icon: FaCode, title: 'Track jobs in the browser or through the API.', text: 'Follow queued, running and completed jobs. Use an API key to submit conversions from a script and retrieve the results.', image: 'jobs.png', alt: 'Transmute jobs view showing conversion progress and completed jobs.', link: '/docs/api-reference/', linkLabel: 'Explore the REST API' },
+  { name: 'Convert & compress', icon: FaSliders, title: 'Choose settings per file.', text: 'Give each file its own output format and quality, then run the batch. Switch to Compress to reduce file size without changing formats.', image: 'workspace', alt: 'Transmute workspace with Convert and Compress modes and a file upload area.', link: '/conversions/', linkLabel: 'Explore supported formats' },
+  { name: 'Keep files organized', icon: FaFileLines, title: 'Reuse files you’ve already uploaded.', text: 'Browse your uploads and outputs, preview a file, or download it again. Set cleanup rules to control how long files stay on the server.', image: 'files', alt: 'Transmute file library with uploaded and converted files.', link: '/docs/settings-reference/', linkLabel: 'Explore the documentation' },
+  { name: 'Follow every job', icon: FaCode, title: 'Track jobs in the browser or through the API.', text: 'Follow queued, running and completed jobs. Use an API key to submit conversions from a script and retrieve the results.', image: 'jobs', alt: 'Transmute jobs view showing conversion progress and completed jobs.', link: '/docs/api-reference/', linkLabel: 'Explore the REST API' },
 ]
 
 function ProductShowcase() {
@@ -54,53 +54,77 @@ function ProductShowcase() {
   const feature = features[active]
   return <section className="comparison-product" aria-labelledby="workspace-heading"><div className="comparison-section-heading"><div><h2 id="workspace-heading">See how Transmute works.</h2></div><p>Choose a view to inspect the workspace, file library, or job history.</p></div>
     <div className="comparison-product-layout"><div className="comparison-feature-controls" aria-label="Workspace previews">{features.map((item, index) => <button key={item.name} type="button" aria-pressed={active === index} onClick={() => setActive(index)} className={active === index ? 'is-active' : ''}><item.icon aria-hidden="true" /><span>{item.name}</span><FaArrowRight aria-hidden="true" /></button>)}<div className="comparison-feature-description" aria-live="polite"><h3>{feature.title}</h3><p>{feature.text}</p><Link to={feature.link}>{feature.linkLabel}<FaArrowRight aria-hidden="true" /></Link></div></div>
-      <figure className="comparison-real-screen"><div className="comparison-window-bar"><span><i className="comparison-live-dot" /> Transmute / {features[active].name}</span><span>YOUR WORKSPACE</span></div><img src={`/screenshots/${feature.image}`} alt={feature.alt} width="2940" height="1620" loading="lazy" /></figure>
+      <figure className="comparison-real-screen"><div className="comparison-window-bar"><span><i className="comparison-live-dot" /> Transmute / {features[active].name}</span><span>YOUR WORKSPACE</span></div><img src={`/screenshots/previews/${feature.image}-1440.webp`}
+        srcSet={`/screenshots/previews/${feature.image}-1440.webp 1440w, /screenshots/previews/${feature.image}-2940.webp 2940w`}
+        sizes="(max-width: 760px) 100vw, 720px" alt={feature.alt} width="2940" height="1620" loading="lazy" /></figure>
     </div>
   </section>
 }
 
-const cloudRows = [
-  ['Where files are processed', 'Your own instance, on a host you choose', 'CloudConvert’s hosted infrastructure'],
-  ['Conversion costs', 'No per-conversion software fees', 'Free allowance, then conversion credits'],
-  ['Automation', 'REST API on your instance', 'Hosted conversion API'],
-  ['Deployment', 'Docker or managed hosting with PikaPods', 'Hosted service managed by the provider'],
-  ['Source code', 'Open source, MIT licensed', 'Hosted service'],
-]
-const convertxRows = [
-  ['Batch output selection', 'Set an output format and quality for each file; run the batch together', 'Choose a target format and converter for the selected files'],
-  ['Automation', 'REST API with API keys and an OpenAPI reference', 'Cookie-authenticated HTTP routes with a typed Eden client'],
-  ['Sign-in', 'Local accounts and built-in OIDC single sign-on', 'Local accounts with email and password'],
-  ['Files and history', 'File library, previews, conversion and compression jobs', 'Conversion results and history'],
-  ['Hosting', 'Docker or managed hosting with PikaPods', 'Self-hosted with Docker'],
-  ['License', 'MIT', 'AGPL-3.0'],
-]
-
-function ComparisonTable({ cloud }: { cloud: boolean }) {
-  const name = cloud ? 'CloudConvert' : 'ConvertX'
-  return <section id="side-by-side" className="comparison-details" aria-labelledby="comparison-heading"><div className="comparison-section-heading"><div><h2 id="comparison-heading">Transmute vs {name}</h2></div><p>{cloud ? 'Run recurring conversions on your infrastructure, with a web interface and an API that use the same instance.' : 'Set individual outputs in a mixed batch, authenticate scripts with API keys, and connect your existing OIDC provider.'}</p></div>
-    <div className="comparison-table-wrap"><table className="comparison-table"><thead><tr><th scope="col">What matters</th><th scope="col"><span><img src="/icons/beaker-red-bg.png" alt="" width="26" height="26" />Transmute</span></th><th scope="col">{name}</th></tr></thead><tbody>{(cloud ? cloudRows : convertxRows).map(([label, own, other]) => <tr key={label}><th scope="row">{label}</th><td>{own}</td><td>{other}</td></tr>)}</tbody></table></div>
-    {!cloud && <div className="comparison-proof-links"><Link to="/docs/converting-files/#work-with-a-batch">Batch conversion guide <FaArrowRight aria-hidden="true" /></Link><Link to="/docs/api-reference/">Explore the REST API <FaArrowRight aria-hidden="true" /></Link><Link to="/docs/oidc/">Connect single sign-on <FaArrowRight aria-hidden="true" /></Link></div>}
-    {cloud && <p className="comparison-table-note">You provide the compute and storage; hosting costs and resource limits depend on your setup.</p>}
+function ComparisonTable({ entry }: { entry: (typeof comparisons)[number] }) {
+  return <section id="side-by-side" className="comparison-details" aria-labelledby="comparison-heading">
+    <div className="comparison-section-heading">
+      <h2 id="comparison-heading">Transmute vs {entry.name}</h2>
+    </div>
+    <div className="comparison-table-wrap">
+      <table className="comparison-table" aria-labelledby="comparison-heading">
+        <thead><tr>
+          <th scope="col">What matters</th>
+          <th scope="col"><span><img src="/icons/beaker-red-bg.png" alt="" width="26" height="26" />Transmute</span></th>
+          <th scope="col">{entry.name}</th>
+        </tr></thead>
+        <tbody>{entry.rows.map(([label, own, other]) =>
+          <tr key={label}><th scope="row">{label}</th><td>{own}</td><td>{other}</td></tr>
+        )}</tbody>
+      </table>
+    </div>
+    <div className="comparison-proof-links">
+      {entry.sources.map(([label, href]) =>
+        <a href={href} key={href}>{label} <FaArrowRight aria-hidden="true" /></a>
+      )}
+    </div>
+    <div className="comparison-choice">
+      <div><h3>Choose {entry.name} if…</h3><p>{entry.other}</p></div>
+      <div><h3>Choose Transmute if…</h3><p>{entry.own}</p></div>
+    </div>
+    <div className="comparison-trial">
+      <h3>Try it with your files</h3>
+      <p>{entry.trial}</p>
+      {entry.slug !== 'handbrake' && <p>
+        For a repeatable test, use our 1920 × 1280 PNG. Transmute took a median of 737 ms to upload, convert to WebP and download on a local Apple M4. This measures Transmute alone.
+      </p>}
+      <div className="comparison-proof-links">
+        <Link to={entry.guide}>{entry.guideLabel} <FaArrowRight aria-hidden="true" /></Link>
+        {entry.slug !== 'handbrake' && <Link to="/file-conversion-api/#png-to-webp-benchmark">Sample file and API timings <FaArrowRight aria-hidden="true" /></Link>}
+        {entry.slug === 'convertx' && <Link to="/docs/oidc/">Connect single sign-on <FaArrowRight aria-hidden="true" /></Link>}
+        {entry.slug === 'handbrake' && <Link to="/docs/nvidia-benchmarks/">Benchmark method and data <FaArrowRight aria-hidden="true" /></Link>}
+      </div>
+    </div>
   </section>
 }
 
 export default function Compare() {
   const { slug } = useParams()
   const comparison = comparisons.find((entry) => entry.slug === slug)
-  const cloud = slug === 'cloudconvert'
+  const showInfrastructure = comparison && ['cloudconvert', 'convertio', 'zamzar', 'vert'].includes(comparison.slug)
   useSEO(comparison ? { ...comparison, path: `/compare/${comparison.slug}/` } : { ...COMPARE_METADATA, noindex: Boolean(slug) })
   if (slug && !comparison) return <NotFound />
   return <div className="comparison-page"><div className="site-container comparison-shell">
     <Breadcrumbs items={[{ label: 'Home', path: '/' }, { label: 'Compare', path: '/compare/' }, ...(comparison ? [{ label: comparison.name, path: `/compare/${comparison.slug}/` }] : [])]} />
     <section className={`comparison-hero${comparison ? '' : ' comparison-hero--directory'}`}><div>
-      <PageHeading eyebrow={comparison ? `Transmute vs ${comparison.name}` : 'Compare file converters'}>{comparison ? (cloud ? <>Leave conversion<br /><em>credits behind.</em></> : <>Different formats.<br /><em>One batch.</em></>) : <>Compare Transmute.<br /><em>See the differences.</em></>}</PageHeading>
-      <p>{comparison ? (cloud ? 'Convert as often as your server can handle, without buying conversion credits. Use the browser workspace or REST API; your instance processes the files.' : 'Set each file’s output format and quality before running a batch. Transmute also gives you a dedicated compression mode, API keys for scripts, and built-in OIDC sign-in.') : 'Convert, compress and automate in one workspace. Open source. Self-hosted. A web interface for everyday tasks and a REST API for the jobs you repeat.'}</p>
+      <PageHeading eyebrow={comparison ? `Transmute vs ${comparison.name}` : 'Compare file converters'}>{comparison ? <>{comparison.headline} <br /><em>{comparison.accent}</em></> : <>Compare Transmute.<br /><em>See the differences.</em></>}</PageHeading>
+      <p>{comparison?.summary ?? 'Compare Transmute with browser tools, desktop apps and hosted services. See where your files go and how each converter handles repeat work.'}</p>
       <div className="comparison-hero-actions">{comparison ? <InstallButton /> : <a href="#choose-your-path" className="comparison-button">Choose a comparison<FaArrowRight aria-hidden="true" /></a>}<a href={comparison ? '#side-by-side' : '#workspace-heading'} className="comparison-text-link">{comparison ? 'Compare the details' : 'View the workspace'}<FaArrowRight aria-hidden="true" /></a></div>
       <div className="comparison-hero-meta"><span><FaCheck /> Free & open source</span><span><FaCheck /> No watermarks</span></div>
-    </div><div className="comparison-hero-visual">{cloud ? <InfrastructureIllustration /> : <WorkspaceIllustration />}</div></section>
-    {comparison ? <ComparisonTable cloud={cloud} /> : <section id="choose-your-path" className="comparison-paths"><div className="comparison-section-heading"><div><h2>Which converter are you considering?</h2></div><p>Compare hosting, everyday controls, and automation.</p></div><ComparisonCards /></section>}
-    <ProductShowcase />
+    </div><div className="comparison-hero-visual">{showInfrastructure ? <InfrastructureIllustration /> : <WorkspaceIllustration />}</div></section>
+    {comparison ? <ComparisonTable entry={comparison} /> : <section id="choose-your-path" className="comparison-paths"><div className="comparison-section-heading"><div><h2>Which converter are you considering?</h2></div><p>Compare hosting, everyday controls, and automation.</p></div><ComparisonCards /></section>}
+    <ProductShowcase key={slug} />
     <ClosingCTA />
-    {comparison && <div className="comparison-other"><span>Explore another comparison</span><Link to={`/compare/${cloud ? 'convertx' : 'cloudconvert'}/`}>Transmute vs {cloud ? 'ConvertX' : 'CloudConvert'}<FaArrowRight aria-hidden="true" /></Link></div>}
+    {comparison && <div className="comparison-other">
+      <Link to="/compare/">All comparisons <FaArrowRight aria-hidden="true" /></Link>
+      {comparisons.filter(item => item !== comparison).map(item =>
+        <Link key={item.slug} to={`/compare/${item.slug}/`}>Transmute vs {item.name}</Link>
+      )}
+    </div>}
   </div></div>
 }
