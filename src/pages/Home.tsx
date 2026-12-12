@@ -116,14 +116,28 @@ export default function Home() {
 
     </section>
 
-    <section className="home-formats" aria-labelledby="home-formats-heading"><div><span className="home-eyebrow">Supported formats</span><h2 id="home-formats-heading">{catalogStats.formats} formats. <br />{catalogStats.conversions.toLocaleString('en-US')} conversion paths.</h2><p>From everyday images and documents to video, audio, data, and 3D models.</p><Link to="/conversions/" className="home-text-link">Find your format <FaArrowRight aria-hidden="true" /></Link></div><div className="home-format-samples">{[
-      { category: 'Image', label: 'Images', formats: ['png', 'jpeg', 'webp'] },
-      { category: 'Video', label: 'Video', formats: ['mp4', 'webm', 'mkv'] },
-      { category: 'Audio', label: 'Audio', formats: ['mp3', 'flac', 'wav'] },
-      { category: 'Document', label: 'Documents', formats: ['pdf', 'docx', 'txt'] },
-      { category: 'Data', label: 'Data', formats: ['csv', 'json', 'xlsx'] },
-      { category: 'Model', label: '3D models', formats: ['stl', 'obj', 'glb'] },
-    ].map((group) => <div key={group.label} data-category={group.category}><FormatIcon category={group.category} /><div><h3>{group.label}</h3><div>{group.formats.map((id) => <Link key={id} to={`/conversions/${id}/`}>{id.toUpperCase()}</Link>)}</div></div></div>)}</div></section>
+    <section className="home-formats" aria-labelledby="home-formats-heading">
+      <span className="home-eyebrow">Supported formats</span>
+      <h2 id="home-formats-heading">{catalogStats.formats} formats. <span>{catalogStats.conversions.toLocaleString('en-US')} conversion paths.</span></h2>
+      <p>From everyday images and documents to video, audio, data, and 3D models.</p>
+      <div className="home-format-samples">
+        {[
+          { category: 'Image', label: 'Images', formats: ['png', 'jpeg', 'webp'] },
+          { category: 'Video', label: 'Video', formats: ['mp4', 'webm', 'mkv'] },
+          { category: 'Audio', label: 'Audio', formats: ['mp3', 'flac', 'wav'] },
+          { category: 'Document', label: 'Documents', formats: ['pdf', 'docx', 'txt'] },
+          { category: 'Data', label: 'Data', formats: ['csv', 'json', 'xlsx'] },
+          { category: 'Model', label: '3D models', formats: ['stl', 'obj', 'glb'] },
+        ].map(group => (
+          <div key={group.label} data-category={group.category}>
+            <FormatIcon category={group.category} />
+            <h3>{group.label}</h3>
+            <div className="home-format-links">{group.formats.map(id => <Link key={id} to={`/conversions/${id}/`}>{id.toUpperCase()}</Link>)}</div>
+          </div>
+        ))}
+      </div>
+      <Link to="/conversions/" className="home-text-link">Find your format <FaArrowRight aria-hidden="true" /></Link>
+    </section>
 
     <section className="home-control" aria-labelledby="home-control-heading">
       <div className="home-automation-copy">
@@ -144,7 +158,24 @@ export default function Home() {
 
     <section className="home-compare" aria-labelledby="home-compare-heading"><div><h2 id="home-compare-heading">Considering another converter?</h2><p>Compare hosting, batch controls, sign-in, and automation.</p><Link className="home-all-comparisons" to="/compare/">See all comparisons <FaArrowRight aria-hidden="true" /></Link></div><div><Link to="/compare/vert/"><span>Transmute vs <strong>VERT</strong></span><FaArrowRight aria-hidden="true" /></Link><Link to="/compare/cloudconvert/"><span>Transmute vs <strong>CloudConvert</strong></span><FaArrowRight aria-hidden="true" /></Link><Link to="/compare/convertx/"><span>Transmute vs <strong>ConvertX</strong></span><FaArrowRight aria-hidden="true" /></Link></div></section>
 
-    <section className="home-install" id="install" aria-labelledby="home-install-heading"><div><span className="home-feature-icon"><FaDocker aria-hidden="true" /></span><h2 id="home-install-heading">Start with Docker Compose.</h2><p>With Docker and Compose installed, run these commands from an empty folder on your server.</p><p>Open <code>http://localhost:3313</code> if Docker is running on this computer. For a remote server, use its address with port <code>3313</code> instead. Create your first administrator account to get started.</p><InstallLink label="Full installation guide" /><a href="https://www.pikapods.com/pods?run=transmute" className="home-text-link">Prefer managed hosting? Use PikaPods <FaArrowRight aria-hidden="true" /></a></div><div className="home-install-code"><div className="home-code-bar"><span>Terminal</span><CopyInstall /></div><pre tabIndex={0} aria-label="Docker Compose installation commands"><code>{installCommand}</code></pre><div className="home-install-note"><FaServer aria-hidden="true" /><span>The Compose file includes persistent storage and exposes port 3313.</span></div></div></section>
+    <section className="home-install" id="install" aria-labelledby="home-install-heading">
+      <span className="home-feature-icon"><FaDocker aria-hidden="true" /></span>
+      <h2 id="home-install-heading">Start with Docker Compose.</h2>
+      <p>With Docker and Compose installed, run these commands from an empty folder on your server.</p>
+      <div className="home-install-code">
+        <div className="home-code-bar"><span>Terminal</span><CopyInstall /></div>
+        <pre tabIndex={0} aria-label="Docker Compose installation commands"><code>{installCommand}</code></pre>
+        <div className="home-install-note">
+          <FaServer aria-hidden="true" />
+          <span>The Compose file includes persistent storage and exposes port 3313.</span>
+        </div>
+      </div>
+      <p>Open <code>http://localhost:3313</code> if Docker is running on this computer. For a remote server, use its address with port <code>3313</code> instead. Create your first administrator account to get started.</p>
+      <div className="home-install-actions">
+        <InstallLink label="Full installation guide" />
+        <a href="https://www.pikapods.com/pods?run=transmute" className="home-text-link">Prefer managed hosting? Use PikaPods <FaArrowRight aria-hidden="true" /></a>
+      </div>
+    </section>
 
     <div className="home-open-source"><p>MIT licensed. Built by <a href="https://github.com/chase-roohms" target="_blank" rel="noopener noreferrer">chase-roohms</a> and <a href="https://github.com/transmute-app/transmute/graphs/contributors" target="_blank" rel="noopener noreferrer">contributors</a>.</p><a href="https://github.com/transmute-app/transmute" target="_blank" rel="noopener noreferrer"><FaGithub aria-hidden="true" /> View the source <FaArrowRight aria-hidden="true" /></a></div>
   </div></div>
