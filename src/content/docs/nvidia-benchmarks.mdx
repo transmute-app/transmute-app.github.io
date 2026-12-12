@@ -1,0 +1,48 @@
+---
+title: NVIDIA video benchmarks
+description: A GeForce RTX 2060 cut conversion time from 4.08 to 1.09 seconds on a Ryzen 7 5700G system. That’s a 3.75× speedup for a 46.6-second MKV to MP4 conversion at Medium.
+order: 6.5
+---
+
+# NVIDIA video benchmarks
+
+<PresetChart />
+
+Raising the preset from Low to High more than doubled conversion time on the CPU for the MKV clip. With NVIDIA enabled, all three presets took about 1.1 seconds.
+
+## File size and quality
+
+At **Medium**, NVIDIA cut elapsed time by 73% on the MKV. The MP4 grew by 0.4%, from 16.47 MB to 16.54 MB. The CPU encode matched the source more closely, with a structural similarity score (SSIM) of 0.9897 versus 0.9814 with NVIDIA.
+
+At **High**, the 7.45× speedup saved 7.08 seconds per conversion. The file grew by 19%, from 22.03 MB to 26.27 MB.
+
+For the **1080p MOV** at Medium, conversion time fell from 4.13 to 2.60 seconds (1.59×). The NVIDIA file was 20% larger and scored slightly higher on SSIM. The clips differ in content and duration as well as resolution.
+
+SSIM compares decoded frames against the source. A score of 1 means an exact match. We aligned frames by number and measured video only.
+
+## CPU time
+
+For the MKV at Medium, the converter’s child processes used **96.8% less CPU time** with acceleration enabled. Their combined user and system time fell from 37.24 to 1.21 CPU-seconds. This total adds up work across cores, so it can exceed elapsed time.
+
+## Video outputs
+
+NVIDIA finished first for **10 of 12 outputs** at Medium. Nine used H.264 in both modes. Those conversions ran 3.50× to 3.76× as fast with NVIDIA, with less than 0.5% difference in file size in each pair.
+
+<OutputChart />
+
+We used the same 46.6-second MKV for every output except MKV itself, which used the matching M4V. The 12 rows represent different outputs for one clip.
+
+For **FLV, AVI and TS**, changing the acceleration setting also changed the codec. NVIDIA encoded H.264 for all three. Against the CPU’s FLV1 encode, the FLV conversion ran 1.59× as fast and produced a 42% smaller file. The CPU finished sooner and produced smaller files for AVI (MPEG-4 Part 2) and TS (MPEG-2).
+
+## Test method
+
+We ran Transmute [db71524](https://github.com/transmute-app/transmute/commit/db715247b26593dd9221b967b1b1d454a02c77db) on 11 December 2026 in a Linux amd64 container. The host had an AMD Ryzen 7 5700G (8 cores, 16 threads) and an NVIDIA GeForce RTX 2060 with driver 560.35.03. The container ran FFmpeg 7.1.6 and Python 3.13.18.
+
+- **Inputs.** We used the [MKV, M4V and MOV sample files](https://github.com/transmute-app/transmute/tree/db715247b26593dd9221b967b1b1d454a02c77db/assets/samples) from that revision. Both modes used the same input and [quality preset](/docs/quality-reference/#ffmpeg-outputs) for each pair.
+- **Encoders.** For H.264, CPU mode used CRF 28, 23 and 18 with the fast, medium and slow presets. NVIDIA used NVDEC for decoding and `h264_nvenc` for encoding, with variable bitrate and CQ 28, 23 and 18. Equal preset names do not guarantee equal quality.
+- **Timing.** After a warm-up in each mode, we ran one job at a time, rotating the test order across three passes. We timed probing, conversion and file writes. Uploads, queue time and downloads were excluded. Speedups use the unrounded median times.
+- **Validation.** We decoded all 34 final outputs and checked frame counts and SSIM. File sizes include audio and container overhead. One MB equals 1,000,000 bytes.
+
+These results cover the video output and preset tests on one shared server. We did not control background load or clock speeds. Results may differ on other hardware, with other clips or under concurrent load.
+
+<a href="/benchmarks/nvidia-video-db71524.csv" download>Download the 102 timed runs (CSV)</a>

@@ -3,7 +3,7 @@ import { slugifyHeading, stripFrontmatter, stripMarkdownInline } from '../../lib
 
 export const docGroups = [
   { id: 'start', title: 'Start here', slugs: ['getting-started', 'converting-files', 'authentication'] },
-  { id: 'use', title: 'Use Transmute', slugs: ['from-url', 'settings-reference', 'quality-reference', 'themes'] },
+  { id: 'use', title: 'Use Transmute', slugs: ['from-url', 'settings-reference', 'quality-reference', 'nvidia-benchmarks', 'themes'] },
   { id: 'host', title: 'Run your instance', slugs: ['environment-variables', 'reverse-proxy', 'oidc'] },
   { id: 'build', title: 'Build on Transmute', slugs: ['api-reference', 'pdf-styling', 'translations'] },
 ].map((group) => ({ ...group, entries: group.slugs.map((slug) => docs.find((doc) => doc.slug === slug)!).filter(Boolean) }))
@@ -13,6 +13,7 @@ export const docLabels: Record<string, string> = {
   'getting-started': 'Getting started', 'converting-files': 'Your first conversion',
   authentication: 'Accounts & API keys', 'from-url': 'Import from a URL',
   'settings-reference': 'Settings & defaults', 'quality-reference': 'Quality settings',
+  'nvidia-benchmarks': 'NVIDIA benchmarks',
   'environment-variables': 'Environment variables', 'reverse-proxy': 'Reverse proxy & sub-path',
   oidc: 'Single sign-on', 'api-reference': 'REST API', 'pdf-styling': 'PDF styling', translations: 'Translations',
 }

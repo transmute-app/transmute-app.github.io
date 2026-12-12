@@ -1,0 +1,19 @@
+[
+  {"source": "M4V", "output": "MKV", "preset": "Medium", "cpu": {"seconds": 4.04909, "mb": 16.301328, "ssim": 0.989709}, "nvidia": {"seconds": 1.08902, "mb": 16.373373, "ssim": 0.981411}},
+  {"source": "MKV", "output": "3G2", "preset": "Medium", "cpu": {"seconds": 4.0617, "mb": 16.465478, "ssim": 0.989709}, "nvidia": {"seconds": 1.15187, "mb": 16.540255, "ssim": 0.981411}},
+  {"source": "MKV", "output": "3GP", "preset": "Medium", "cpu": {"seconds": 4.04846, "mb": 16.465478, "ssim": 0.989709}, "nvidia": {"seconds": 1.09296, "mb": 16.540255, "ssim": 0.981411}},
+  {"source": "MKV", "output": "AVI", "preset": "Medium", "cpu": {"seconds": 0.82364, "mb": 5.662824, "ssim": 0.886267}, "nvidia": {"seconds": 1.14444, "mb": 16.619018, "ssim": 0.981411}},
+  {"source": "MKV", "output": "F4V", "preset": "Medium", "cpu": {"seconds": 4.07166, "mb": 16.465599, "ssim": 0.989709}, "nvidia": {"seconds": 1.08398, "mb": 16.540376, "ssim": 0.981411}},
+  {"source": "MKV", "output": "FLV", "preset": "Medium", "cpu": {"seconds": 1.83211, "mb": 28.566817, "ssim": 0.978217}, "nvidia": {"seconds": 1.15415, "mb": 16.588583, "ssim": 0.981411}},
+  {"source": "MKV", "output": "M2TS", "preset": "Medium", "cpu": {"seconds": 4.04374, "mb": 17.922048, "ssim": 0.989709}, "nvidia": {"seconds": 1.09482, "mb": 17.989632, "ssim": 0.981411}},
+  {"source": "MKV", "output": "M4V", "preset": "Medium", "cpu": {"seconds": 4.06083, "mb": 16.471227, "ssim": 0.989709}, "nvidia": {"seconds": 1.14782, "mb": 16.544852, "ssim": 0.981411}},
+  {"source": "MKV", "output": "MOV", "preset": "Medium", "cpu": {"seconds": 4.05531, "mb": 16.47129, "ssim": 0.989709}, "nvidia": {"seconds": 1.1465, "mb": 16.544915, "ssim": 0.981411}},
+  {"source": "MKV", "output": "MP4", "preset": "Low", "cpu": {"seconds": 3.09537, "mb": 9.596008, "ssim": 0.968688}, "nvidia": {"seconds": 1.08863, "mb": 9.622789, "ssim": 0.962048}},
+  {"source": "MKV", "output": "MP4", "preset": "Medium", "cpu": {"seconds": 4.07703, "mb": 16.471239, "ssim": 0.989709}, "nvidia": {"seconds": 1.08608, "mb": 16.544864, "ssim": 0.981411}},
+  {"source": "MKV", "output": "MP4", "preset": "High", "cpu": {"seconds": 8.17719, "mb": 22.031236, "ssim": 0.993462}, "nvidia": {"seconds": 1.09774, "mb": 26.270596, "ssim": 0.99066}},
+  {"source": "MKV", "output": "MTS", "preset": "Medium", "cpu": {"seconds": 4.02374, "mb": 17.922048, "ssim": 0.989709}, "nvidia": {"seconds": 1.14971, "mb": 17.989632, "ssim": 0.981411}},
+  {"source": "MKV", "output": "TS", "preset": "Medium", "cpu": {"seconds": 0.77087, "mb": 9.09074, "ssim": 0.903124}, "nvidia": {"seconds": 1.09119, "mb": 18.801504, "ssim": 0.981411}},
+  {"source": "MOV", "output": "MP4", "preset": "Low", "cpu": {"seconds": 3.91404, "mb": 1.511538, "ssim": 0.995232}, "nvidia": {"seconds": 2.66426, "mb": 2.00061, "ssim": 0.997131}},
+  {"source": "MOV", "output": "MP4", "preset": "Medium", "cpu": {"seconds": 4.12558, "mb": 2.779901, "ssim": 0.996959}, "nvidia": {"seconds": 2.59846, "mb": 3.327808, "ssim": 0.998223}},
+  {"source": "MOV", "output": "MP4", "preset": "High", "cpu": {"seconds": 5.41544, "mb": 4.941628, "ssim": 0.997989}, "nvidia": {"seconds": 2.67043, "mb": 7.081815, "ssim": 0.998629}}
+]
