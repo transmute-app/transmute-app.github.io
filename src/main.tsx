@@ -6,6 +6,7 @@ import './index.css'
 import './components/conversions.css'
 import './components/comparisons.css'
 import './components/docs.css'
+import './components/videoBenchmarks.css'
 import App from './App'
 
 if ('scrollRestoration' in history) {

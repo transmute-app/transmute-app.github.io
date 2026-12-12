@@ -125,6 +125,15 @@ export default function Home() {
       { category: 'Model', label: '3D models', formats: ['stl', 'obj', 'glb'] },
     ].map((group) => <div key={group.label} data-category={group.category}><FormatIcon category={group.category} /><div><h3>{group.label}</h3><div>{group.formats.map((id) => <Link key={id} to={`/conversions/${id}/`}>{id.toUpperCase()}</Link>)}</div></div></div>)}</div></section>
 
+    <section className="flex flex-wrap items-center gap-x-7 gap-y-4 border-b border-white/[.08] py-8" aria-labelledby="home-benchmark">
+      <span className="text-4xl font-bold tracking-tight text-[#86d6bd]">3.75×</span>
+      <div>
+        <h2 id="home-benchmark" className="font-semibold">MKV to MP4 on a GeForce RTX 2060</h2>
+        <p className="mt-1 text-[13px] leading-relaxed text-[#a0b2ca]">A 46.6-second clip at Medium took 1.09 s with NVIDIA acceleration and 4.08 s on a Ryzen 7 5700G.</p>
+      </div>
+      <Link to="/docs/nvidia-benchmarks/" className="home-text-link lg:ml-auto">Video benchmarks <FaArrowRight aria-hidden="true" /></Link>
+    </section>
+
     <section className="home-control" aria-labelledby="home-control-heading">
       <div className="home-automation-copy">
         <span className="home-eyebrow"><FaCode aria-hidden="true" /> REST API</span>

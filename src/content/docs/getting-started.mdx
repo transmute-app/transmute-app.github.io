@@ -26,6 +26,8 @@ wget "https://raw.githubusercontent.com/transmute-app/transmute/refs/heads/main/
 
 The file uses the `latest` image, exposes port `3313`, and stores application data in a named Docker volume mounted at `/app/data`.
 
+**Optional NVIDIA acceleration.** For video conversions or 3D previews, [configure GPU access](/docs/environment-variables/#nvidia-acceleration) before starting Transmute. The Compose file includes commented `environment` and `deploy` blocks. Leave them commented to use the CPU.
+
 ### 2. Start Transmute
 
 ```bash

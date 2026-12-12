@@ -15,7 +15,7 @@ Transmute is configured through environment variables. Set them in the `environm
 ```yaml
 services:
   transmute:
-    image: ghcr.io/transmute-app/transmute:main
+    image: ghcr.io/transmute-app/transmute:latest
     container_name: transmute
     restart: unless-stopped
     ports:
@@ -32,6 +32,62 @@ services:
 volumes:
   transmute_data:
 ```
+
+---
+
+## NVIDIA acceleration
+
+Transmute uses the CPU by default. To enable NVIDIA acceleration, give the container access to a GPU and enable the converters you want to use.
+
+### Configure Docker Compose
+
+On the Linux host, check that `nvidia-smi` lists your GPU. Install the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html#configuring-docker) and configure it for Docker. For video acceleration, the GPU must support H.264 encoding with NVENC.
+
+In the [Quick Start](/docs/getting-started/#quick-start) Compose file, uncomment the `environment` and `deploy` blocks under `services.transmute`. For video only, leave the mesh setting commented. Keep the existing image, ports, volumes and health check.
+
+```yaml
+services:
+  transmute:
+    environment:
+      TRANSMUTE_FFMPEG_ACCEL: nvidia
+      # TRANSMUTE_MESH_ACCEL: nvidia
+      NVIDIA_DRIVER_CAPABILITIES: compute,video,graphics,utility
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+```
+
+If you already have an `environment` block, merge the variables into it. If it uses list syntax, use entries like `- TRANSMUTE_FFMPEG_ACCEL=nvidia`. Keep `deploy` at the same indentation as `environment` so Docker can apply the [GPU reservation](https://docs.docker.com/compose/how-tos/gpu-support/).
+
+### Settings
+
+| Variable | Default | Effect |
+| --- | --- | --- |
+| `TRANSMUTE_FFMPEG_ACCEL` | `none` | Set to `nvidia` for H.264 encoding with NVENC and hardware decoding with NVDEC on compatible inputs. Applies to **Convert** jobs only. |
+| `TRANSMUTE_MESH_ACCEL` | `none` | Set to `nvidia` to render 3D models to PNG, JPEG or WebP with EGL. This works independently of video acceleration. |
+| `NVIDIA_DRIVER_CAPABILITIES` | `compute,utility` | The [NVIDIA runtime](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/docker-specialized.html#driver-capabilities) exposes CUDA through `compute`, video codecs through `video`, EGL through `graphics` and `nvidia-smi` through `utility`. |
+
+**Video outputs.** Transmute uses NVENC for 3G2, 3GP, AVI, F4V, FLV, M2TS, M4V, MKV, MOV, MP4, MTS and TS. Other outputs keep their software encoders. See the [video benchmarks](/docs/nvidia-benchmarks/) for conversion times and file sizes.
+
+### Apply and verify
+
+From the directory containing `docker-compose.yml`, validate the configuration, apply it and check that the container sees the GPU.
+
+```bash
+docker compose config --quiet
+docker compose up -d transmute
+docker compose exec transmute nvidia-smi
+```
+
+To check video activity, run `nvidia-smi dmon -s u` on the host while converting a long MKV to MP4 in **Convert** mode. On [supported GPUs](https://docs.nvidia.com/deploy/nvidia-smi/index.html), the `enc` and `dec` columns show encoder and decoder activity across the device.
+
+An idle decoder can be normal. Transmute can decode on the CPU and still encode with NVENC. If the hardware decoding attempt exits with an error, Transmute retries with software decoding. If NVENC itself is unavailable, the conversion can fail.
+
+To return to CPU operation, set both Transmute variables to `none`, remove the NVIDIA device reservation and driver capabilities, then run `docker compose up -d transmute` again.
 
 ---
 
