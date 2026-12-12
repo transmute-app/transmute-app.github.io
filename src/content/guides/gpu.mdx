@@ -1,4 +1,37 @@
+## A 46.6-second clip in 1.10 seconds
+
+We converted the same MKV to MP4 on a Ryzen 7 5700G, then switched on an RTX 2060. At **High**, the CPU took 8.18 seconds. NVIDIA took 1.10 seconds. That’s **7.45× as fast** with both encoders producing H.264 video.
+
+Going from Low to High added five seconds on the CPU. On the GPU, the median moved by less than a hundredth of a second. That makes file size the main reason to choose a lower preset for this clip.
+
+<PresetChart />
+
+- **For a 10 MB upload limit**, Low produced a 9.62 MB MP4 with NVIDIA. [See how three converters handled the same MKV](/guides/transmute-vs-convertx-vs-vert/).
+- **For everyday sharing**, Medium cut the wait from 4.08 to 1.09 seconds. The output grew by just 74 kB. The CPU version scored higher on frame similarity (SSIM), 0.9897 versus 0.9814.
+- **For fine detail**, High lifted NVIDIA’s SSIM to 0.9907. Budget 26.27 MB for that file, 19% more than the CPU version at High. Check text and moving edges at full size before choosing a preset.
+
+## How much CPU time do you get back?
+
+If the same box runs your photo library or other containers, the biggest benefit may be the work you move off its CPU. We added up the user and system time consumed by the converter’s child processes across all cores. Eight cores working for one second can use eight CPU-seconds.
+
+| Input and preset | CPU-only (CPU-s) | With NVIDIA (CPU-s) | Reduction |
+| --- | ---: | ---: | ---: |
+| MKV · Low | 27.54 | 1.21 | 95.6% |
+| MKV · Medium | 37.24 | 1.21 | 96.8% |
+| MKV · High | 64.56 | 1.21 | 98.1% |
+| 1080p MOV · Low | 41.45 | 0.88 | 97.9% |
+| 1080p MOV · Medium | 45.27 | 0.82 | 98.2% |
+| 1080p MOV · High | 67.31 | 0.90 | 98.7% |
+
+Select **MOV input** in the chart. At Medium that clip finished 1.59× as fast, yet it freed up over 44 CPU-seconds per conversion. If another service needs those cores, elapsed time alone misses much of the benefit.
+
+We tested [Transmute db71524](https://github.com/transmute-app/transmute/commit/db715247b26593dd9221b967b1b1d454a02c77db) on December 11, 2026. Each figure uses the median of three serial runs after warm-up. Ratios use unrounded values. We timed probing, conversion and file writes, excluding network and queue time. NVIDIA used NVDEC and NVENC. The presets use different rate controls, so quality can differ.
+
+<a href="/benchmarks/nvidia-video-db71524.csv" download>Download the 102 timings</a> or [review the method and all 12 output formats](/docs/nvidia-benchmarks/#test-method).
+
 ## Enable NVIDIA video encoding
+
+Transmute v2.3 supports NVENC for MP4. To reproduce the expanded output list and hardware decoding, use a build containing [the hardware decoding change](https://github.com/transmute-app/transmute/pull/378).
 
 Start with a Linux Docker host, an NVIDIA GPU with H.264 NVENC support and a working [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html#configuring-docker). Check that `nvidia-smi` lists the device on the host.
 
@@ -33,16 +66,8 @@ docker compose exec transmute nvidia-smi
 
 If the device is missing, check the host driver, toolkit and Docker GPU reservation. On the host, run `nvidia-smi dmon -s u` during a longer MP4 conversion. Watch the encoder column (`enc`). Compatible inputs can also use hardware decoding (`dec`). Short jobs may finish between samples.
 
-Repeat the baseline conversion with the same clip and preset. Compare elapsed time and output size, then inspect fine detail and motion. Transmute uses NVENC in **Convert** mode for 3G2, 3GP, AVI, F4V, FLV, M2TS, M4V, MKV, MOV, MP4, MTS and TS. Other video outputs use software encoders. This setting does not affect **Compress** mode.
+Repeat the baseline conversion with the same clip and preset. Compare elapsed time and output size, then inspect fine detail and motion. Transmute at the tested revision uses NVENC in **Convert** mode for 3G2, 3GP, AVI, F4V, FLV, M2TS, M4V, MKV, MOV, MP4, MTS and TS. Other video outputs use software encoders. This setting does not affect **Compress** mode.
 
 If the decoder stays idle, the CPU may be decoding the input while NVENC handles encoding. Transmute retries with software decoding if hardware decoding fails. The conversion can still fail if NVENC itself is unavailable.
 
 To return to CPU processing for both video and previews, set both Transmute acceleration variables to `none`, remove the GPU reservation and driver capabilities, then run `docker compose up -d transmute` again.
-
-## How much faster is the GPU?
-
-On our Ryzen 7 5700G and RTX 2060 test system, the 46.6-second MKV went from 4.08 seconds to 1.09 seconds at Medium. The MP4 grew from 16.47 MB to 16.54 MB. Select MOV to see how a different input changes the result.
-
-<PresetChart />
-
-These are medians from three timed runs per configuration, excluding uploads, queue time and downloads. At High the MKV encode ran 7.45 times as fast, but the output grew by 19%. Check [the test method, source clips and raw timings](/docs/nvidia-benchmarks/#test-method) before extrapolating to your server.

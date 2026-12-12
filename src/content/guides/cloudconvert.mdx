@@ -1,0 +1,51 @@
+## What does $0 cover?
+
+Transmute charges no license fee, seat fee or per-file fee. You can run the [MIT-licensed application](https://github.com/transmute-app/transmute/blob/main/LICENSE) on an existing Linux server with Docker Engine and Compose. The browser workspace and REST API come in the same container.
+
+A good first job to move is the image you generate on every product update. You already have the PNG and a destination for the WebP. Your application can send the file directly to Transmute and save the result alongside the product.
+
+[CloudConvert offers a free allowance and paid credits](https://cloudconvert.com/pricing). Check what your jobs actually consume before estimating savings. If your current volume fits the allowance, the reason to switch may be control over where the files go.
+
+## Run your first conversion
+
+On a machine with Docker Compose, save this as `compose.yaml` in an empty directory. The port is local to the host, and the named volume keeps files and accounts across restarts.
+
+```yaml
+services:
+  transmute:
+    image: ghcr.io/transmute-app/transmute:v2.3
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3313:3313"
+    volumes:
+      - transmute_data:/app/data
+volumes:
+  transmute_data:
+```
+
+```bash
+docker compose up -d
+curl -fsS http://127.0.0.1:3313/api/health/ready
+```
+
+Give the container a moment to start if the first check fails. When the response says `ready`, open [the workspace](http://127.0.0.1:3313) on that machine and create the first administrator. Drop in a PNG, choose **WebP → Medium** and click **Convert**. Download it and check transparent edges and small text where the image will appear.
+
+## Replace one CloudConvert job
+
+A [CloudConvert job](https://cloudconvert.com/docs/api-reference/jobs) can connect several tasks. For a simple import, conversion and export, the equivalent Transmute workflow uses three requests. Create a member account for the integration and generate its API key.
+
+| Current task | Transmute request | What your app keeps |
+| --- | --- | --- |
+| Import a local file | `POST /api/files` with multipart field `file` | The upload’s `metadata.id` |
+| Convert the file | `POST /api/conversions` with the upload ID, format and quality | The result’s `id` |
+| Export the result | `GET /api/files/{id}` with the result ID | The WebP bytes |
+
+Run the [copyable curl example](/file-conversion-api/) or [import the n8n workflow](/integrations/n8n/). The direct conversion request waits for completion. If your current job reads from a bucket and writes back to it, keep those two storage operations in your app or workflow. Allow time for the conversion in your HTTP client.
+
+## Budget for 1,000 product images
+
+In [our API benchmark](/file-conversion-api/#png-to-webp-benchmark), one 4,767,276-byte PNG became a 752,820-byte WebP. For 1,000 images of exactly those sizes, the finished files would occupy **753 MB**. Keep all the originals too and you’ll need **5.52 GB** before backups, temporary files and database overhead. These are projections from one sample.
+
+Choose a [cleanup interval](/docs/settings-reference/#cleanup-ttl) long enough for retries. Save final files to durable storage before cleanup. Then estimate the monthly cost of the host, extra storage, network traffic and maintenance. For example, an extra 20 watts for 50 hours uses 1 kWh. Multiply that by your local electricity rate.
+
+For a shared service, [add HTTPS and Authentik](/guides/docker-authentik/) before inviting users. For a hosted workflow with managed capacity, compare [the services side by side](/compare/cloudconvert/).

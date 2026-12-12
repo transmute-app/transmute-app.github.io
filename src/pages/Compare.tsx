@@ -96,7 +96,9 @@ function ComparisonTable({ entry }: { entry: (typeof comparisons)[number] }) {
       <div className="comparison-proof-links">
         <Link to={entry.guide}>{entry.guideLabel} <FaArrowRight aria-hidden="true" /></Link>
         {entry.slug !== 'handbrake' && <Link to="/file-conversion-api/#png-to-webp-benchmark">Sample file and API timings <FaArrowRight aria-hidden="true" /></Link>}
-        {entry.slug === 'convertx' && <Link to="/docs/oidc/">Connect single sign-on <FaArrowRight aria-hidden="true" /></Link>}
+        {['convertx', 'vert'].includes(entry.slug) && <Link to="/guides/transmute-vs-convertx-vs-vert/">Compare MKV to MP4 results <FaArrowRight aria-hidden="true" /></Link>}
+        {entry.slug === 'cloudconvert' && <Link to="/guides/self-hosted-cloudconvert-alternative/">Estimate self-hosting costs <FaArrowRight aria-hidden="true" /></Link>}
+        {entry.slug === 'convertx' && <Link to="/guides/docker-authentik/">Connect Authentik <FaArrowRight aria-hidden="true" /></Link>}
         {entry.slug === 'handbrake' && <Link to="/docs/nvidia-benchmarks/">Benchmark method and data <FaArrowRight aria-hidden="true" /></Link>}
       </div>
     </div>

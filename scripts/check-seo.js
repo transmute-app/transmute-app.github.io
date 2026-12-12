@@ -76,6 +76,22 @@ for (const path of routes.filter(path => guidePaths.has(path) || path.startsWith
     assert(page.includes(`id="${anchor}"`), `Broken section link on ${path}: ${target ?? ''}#${anchor}`)
   }
 }
+// Keep the prerendered comparison and the downloadable browser measurements in sync.
+const benchmark = await readFile('dist/guides/transmute-vs-convertx-vs-vert/index.html', 'utf8')
+const csv = await readFile('dist/benchmarks/mkv-to-mp4-2026-12-12.csv', 'utf8')
+const runs = csv.trim().split(/\r?\n/).slice(1).map(line => line.split(','))
+assert.equal(runs.length, 20)
+for (const app of ['Transmute-Low', 'Transmute-Medium', 'ConvertX', 'VERT']) {
+  const samples = runs.filter(row => row[0] === app)
+  assert.deepEqual(samples.map(row => Number(row[3])), [0, 1, 2, 3, 4])
+  const times = samples.slice(1).map(row => Number(row[4])).sort((a, b) => a - b)
+  const seconds = ((times[1] + times[2]) / 2000).toFixed(2)
+  assert(benchmark.includes(seconds + ' s'), 'Missing median for ' + app)
+  const sizes = new Set(samples.map(row => row[5]))
+  assert.equal(sizes.size, 1)
+  assert(benchmark.includes((Number(samples[0][5]) / 1e6).toFixed(2) + ' MB'), 'Missing size for ' + app)
+}
+
 const workflow = JSON.parse(await readFile('dist/examples/transmute-n8n.json', 'utf8'))
 assert.equal(workflow.active, false)
 assert.equal(workflow.nodes[0].type, 'n8n-nodes-base.manualTrigger')
