@@ -95,7 +95,7 @@ export default function Header() {
           </span>
         </Link>
 
-        <nav aria-label="Main" className="flex items-center min-[390px]:gap-1">
+        <nav aria-label="Main" className="flex items-center min-[420px]:gap-1">
           <Link to="/conversions/" className={navStyle(pathname.startsWith('/conversions/'))} aria-current={pathname === '/conversions/' ? 'page' : undefined}>
             <FaRightLeft className="hidden md:block h-3.5 w-3.5" aria-hidden="true" />
             Conversions
@@ -104,12 +104,13 @@ export default function Header() {
             <FaScaleBalanced className="hidden md:block h-3.5 w-3.5" aria-hidden="true" />
             Compare
           </Link>
-          <GuidesDropdown key={pathname} pathname={pathname} />
           <Link to="/docs/getting-started/" className={navStyle(pathname.startsWith('/docs/'))} aria-current={pathname === '/docs/getting-started/' ? 'page' : undefined}>
             <FaBook className="hidden md:block h-3.5 w-3.5" aria-hidden="true" />
             Docs
           </Link>
-          <div className="hidden sm:block w-px h-5 bg-gray-700/60 mx-2" />
+          <span aria-hidden="true" className="h-5 w-px shrink-0 bg-slate-600/70 min-[375px]:mx-1 sm:mx-2" />
+          <GuidesDropdown key={pathname} pathname={pathname} />
+          <span aria-hidden="true" className="h-5 w-px shrink-0 bg-slate-600/70 min-[375px]:mx-1 sm:mx-2" />
           <a
             aria-label="Transmute on GitHub"
             href="https://github.com/transmute-app/transmute"

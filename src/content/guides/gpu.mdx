@@ -21,16 +21,23 @@ services:
               capabilities: [gpu]
 ```
 
+For 3D previews, set `TRANSMUTE_MESH_ACCEL` to `nvidia` and include `graphics` in `NVIDIA_DRIVER_CAPABILITIES`. You can enable previews independently of video encoding. See the [hardware acceleration variables](/docs/environment-variables/#hardware-acceleration) for defaults.
+
 ## Verify that the encoder is working
 
 ```bash
-docker compose up -d
+docker compose config --quiet
+docker compose up -d transmute
 docker compose exec transmute nvidia-smi
 ```
 
 If the device is missing, check the host driver, toolkit and Docker GPU reservation. On the host, run `nvidia-smi dmon -s u` during a longer MP4 conversion. Watch the encoder column (`enc`). Compatible inputs can also use hardware decoding (`dec`). Short jobs may finish between samples.
 
-Repeat the baseline conversion with the same clip and preset. Compare elapsed time and output size, then inspect fine detail and motion. This setting applies to [supported video conversions](/docs/environment-variables/#nvidia-acceleration). Compression and 3D rendering use separate settings.
+Repeat the baseline conversion with the same clip and preset. Compare elapsed time and output size, then inspect fine detail and motion. Transmute uses NVENC in **Convert** mode for 3G2, 3GP, AVI, F4V, FLV, M2TS, M4V, MKV, MOV, MP4, MTS and TS. Other video outputs use software encoders. This setting does not affect **Compress** mode.
+
+If the decoder stays idle, the CPU may be decoding the input while NVENC handles encoding. Transmute retries with software decoding if hardware decoding fails. The conversion can still fail if NVENC itself is unavailable.
+
+To return to CPU processing for both video and previews, set both Transmute acceleration variables to `none`, remove the GPU reservation and driver capabilities, then run `docker compose up -d transmute` again.
 
 ## How much faster is the GPU?
 
