@@ -25,3 +25,26 @@ Open the last node’s **Binary** output to download the WebP. To save it automa
 ## If a request fails
 
 A connection refusal usually means the n8n worker cannot reach the host or port. A 401 response means you should check the credential and Bearer prefix. If the upload has no file, inspect the incoming binary field name. For other formats, check `metadata.compatible_formats` before changing the [conversion request](/file-conversion-api/).
+
+## Turn a folder into a publishing workflow
+
+Suppose your design team drops PNGs into a shared folder and your website needs WebP. Keep the three Transmute requests from the sample. Replace the first two nodes and add a destination.
+
+1. Create separate **Incoming PNG** and **Ready WebP** folders in Google Drive. Give your [Google Drive Trigger](https://docs.n8n.io/integrations/builtin/trigger-nodes/n8n-nodes-base.googledrivetrigger/) credentials for those folders and watch for files created in **Incoming PNG**. Name the node **New design**.
+2. Add a **Filter** node. Pass items where `{{ $json.mimeType }}` equals `image/png`. This keeps folders and unrelated artwork out of the conversion queue.
+3. In a **Google Drive** node, choose **File → Download**, select the file by ID with `{{ $json.id }}`, and put the output in `data`. Connect it to **Upload PNG**.
+4. After **Download WebP**, add **Google Drive → File → Upload**. Set **Input Data Field Name** to `data`, select **Ready WebP** as the parent and use this expression for the file name.
+
+```javascript
+{{ $('New design').item.json.name.replace(/\.png$/i, '') + '-' + $('New design').item.json.id + '.webp' }}
+```
+
+The Drive ID distinguishes two designs named `cover.png`. The expression reaches back to the trigger because the conversion response carries a Transmute ID. Keeping the destination outside the watched folder prevents the workflow from feeding itself.
+
+## Test before publishing the workflow
+
+Drop in a PNG and a text file. Run a manual test with the PNG as the latest event and confirm the last node writes a readable WebP. Test again with the text file as the latest event. It should stop at the filter. Publish the workflow and add a fresh PNG to check the trigger.
+
+Drive can store multiple files with the same name. If a failed run reached the upload node, check the destination before retrying. For frequent replays, search for the generated name in **Ready WebP** and update the existing file by ID when it exists.
+
+This version keeps copies in Google Drive. For an internal workflow, use a storage service you control on both ends and preserve the same binary field. Set [n8n execution retention](https://docs.n8n.io/hosting/scaling/execution-data/) and [Transmute cleanup](/docs/settings-reference/#cleanup-ttl) separately.

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, type ReactNode, type ComponentProps
 import { Link } from 'react-router-dom'
 import { MDXProvider } from '@mdx-js/react'
 import { FaCheck, FaCopy, FaLink } from 'react-icons/fa6'
+import UploadLimitChart from './UploadLimitChart'
 import { PresetChart, OutputChart } from './VideoBenchmarks'
 import { slugifyHeading } from '../lib/docsText'
 
@@ -62,7 +63,7 @@ function DocImage({ alt, ...props }: ComponentPropsWithoutRef<'img'>) {
 }
 
 const mdxComponents = {
-  PresetChart, OutputChart,
+  PresetChart, OutputChart, UploadLimitChart,
   pre: Pre, a: Anchor, table: Table, img: DocImage,
   h1: createHeading('h1'), h2: createHeading('h2'), h3: createHeading('h3'),
   h4: createHeading('h4'), h5: createHeading('h5'), h6: createHeading('h6'),

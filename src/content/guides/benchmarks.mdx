@@ -1,0 +1,48 @@
+## One clip, one upload limit
+
+We started with a [46.6-second MKV](https://github.com/transmute-app/transmute/blob/7295ff68add9db8be5946d3c64023ad474ac7ca3/assets/samples/mkv.mkv) and a familiar problem. The upload form accepts MP4s up to 10 MB. The source is 17.34 MB. Can we keep the full clip, its audio and all 960 × 400 pixels?
+
+**Transmute’s Low preset delivered a 9.59 MB MP4 in 7.55 seconds.** That’s a 45% reduction with 411,568 bytes to spare. It was the only configuration we tried that met the limit. Change the limit below to see which files would fit your own upload form.
+
+<UploadLimitChart />
+
+## What the browser measured
+
+We compared Transmute Medium, ConvertX’s standard FFmpeg MP4 target and VERT’s automatic settings. We added Transmute Low to see what one extra selection would save. Each time is the median wait from pressing Convert to the individual download becoming available.
+
+| Workflow | Wait | MP4 size | Audio | Video SSIM |
+| --- | ---: | ---: | --- | ---: |
+| Transmute · Low | 7.55 s | 9.59 MB | AAC | 0.9685 |
+| Transmute · Medium | 10.06 s | 16.47 MB | AAC | 0.9897 |
+| ConvertX · FFmpeg | 7.56 s | 16.46 MB | AAC | 0.9897 |
+| VERT · Auto | 0.12 s | 17.36 MB | Vorbis | 1.0000 |
+
+**For a smaller upload**, Low saved 6.88 MB over Medium and cut the median wait by a quarter. The tradeoff is detail. SSIM measures how closely decoded frames match the original, with 1 meaning an exact match. Look at fast motion and small lettering before you send the file.
+
+**For a new container**, VERT was almost instant. The H.264 video stream had the same SHA-256 hash as the source. Repackaging existing video avoids another generation of compression. Check that your destination accepts Vorbis audio in an MP4.
+
+**For H.264 and AAC**, Transmute Medium and ConvertX produced nearly identical sizes and similarity scores. Low and ConvertX finished within eight milliseconds of each other at the median. The timings varied by much more than that. For that 10 MB form, only the 9.59 MB file is ready to send.
+
+This test covers four specific workflows. Other encoder settings can change the result. If you routinely need smaller files, [save your output preferences](/guides/batch-file-conversion/) or pass `quality: "low"` in a [conversion request](/file-conversion-api/). A quality preset can’t guarantee a byte limit across different clips.
+
+## What changes with NVIDIA?
+
+We ran the same source through an [RTX 2060 on a separate Linux server](/guides/gpu-video-conversion/). At Low, Transmute produced **9.62 MB in 1.09 seconds**, down from 3.10 seconds on that server’s CPU. Both files fit the limit. That timer covered the converter only, so compare it with the CPU run on that server. The browser table includes the apps’ queues and progress updates.
+
+## Reproduce the browser test
+
+On December 12, 2026, we used one Apple M4 running macOS 26.6.2 and headless Chrome 159.0.8154.59. The two server apps shared Docker Desktop’s Linux ARM64 VM with 10 CPUs and 7.65 GiB of memory. We ran one conversion at a time with no NVIDIA acceleration.
+
+- **Transmute** ran [v2.3](https://github.com/transmute-app/transmute/tree/7295ff68add9db8be5946d3c64023ad474ac7ca3) on local port 14568 in Convert mode.
+- **ConvertX** ran [v0.20.0](https://github.com/C4illin/ConvertX/tree/42224e3f1f1ad0eb6e6d2bac661a5b3f2b2a2976) on port 14569. We chose the standard MP4 target under FFmpeg.
+- **VERT** ran [5f014fb](https://github.com/VERT-sh/VERT/tree/5f014fb6fc9fadf17ac226741dd25058a6092c96) on port 14570. We served its production build locally with cross-origin isolation and external requests disabled. The browser processed the file.
+
+We staged the file before timing, excluding sign-in, upload, format selection and download. We rotated the order over four measured rounds after a warm-up for each configuration. The CSV includes warm-ups as round zero. Each app controls when it shows a result, so even a short encode can wait for the next status refresh.
+
+We checked the size and hash of every download. For each configuration we decoded the first measured output with FFmpeg 8.1.2, checked all 1,116 video frames and compared them by frame number to the source. MB means 1,000,000 bytes.
+
+<a href="/benchmarks/mkv-to-mp4-2026-12-12.csv" download>Download all 20 runs (CSV)</a> · <a href="/examples/browser-benchmark.cjs" download>Download the Playwright script</a>
+
+Use disposable loopback-only instances on the ports above, Chrome and Playwright 1.66.0. For local HTTP, set ConvertX’s `HTTP_ALLOWED=true` only in this isolated test. Build VERT with `PUB_DISABLE_ALL_EXTERNAL_REQUESTS=true` and serve it with `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: credentialless`.
+
+Follow the test account instructions in the script and put `mkv.mkv` beside it in a fresh folder. Set `STUDY_PASSWORD` to a throwaway password in your shell. Run `node browser-benchmark.cjs > timings.csv`. The script saves the MP4s to a new `outputs` directory. Remove the test instances and files when finished.

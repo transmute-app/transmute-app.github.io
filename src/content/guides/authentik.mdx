@@ -1,0 +1,78 @@
+## Claim the first account privately
+
+This setup uses an existing Authentik installation at `https://auth.example.com` and an HTTPS reverse proxy on the Docker host. Users reach Transmute at `https://files.example.com` over your LAN or VPN. Replace both hostnames with your own. Restrict access to the proxy at the network boundary if the service is internal.
+
+Start with the [local Docker Compose setup](/guides/docker-file-converter/). Keep the port bound to `127.0.0.1:3313:3313`. Before routing traffic to the service, open it locally and create the first administrator. On a remote host you can use an SSH tunnel from your laptop.
+
+```bash
+ssh -N -L 13313:127.0.0.1:3313 admin@docker-host
+```
+
+With the tunnel open, visit [the forwarded workspace](http://127.0.0.1:13313). Keep this administrator’s password in a password manager. Create a separate **Member** to test sign-in.
+
+## Register Transmute in Authentik
+
+In **Applications → Applications**, [create an application and provider](https://docs.goauthentik.io/add-secure-apps/providers/oauth2/create-oauth2-provider/). Choose **OAuth2/OIDC**. Use these settings for a deployment at the domain root.
+
+| Setting | Value |
+| --- | --- |
+| Application slug | `transmute` |
+| Client type | Confidential |
+| Redirect URI | Strict match on `https://files.example.com/api/oidc/callback` |
+| Scope mappings | `openid`, `profile`, `email` |
+| Issuer mode | Per provider |
+
+Select your authorization flow and a signing key. Save the client ID and secret. [Bind the application](https://docs.goauthentik.io/add-secure-apps/applications/manage_apps/) to a group such as **File converters** and add your test identity. Without bindings, Authentik allows all its users to access the application by default.
+
+Check discovery from a network that can reach Authentik. The returned `issuer` must exactly match the value you give Transmute, including the trailing slash.
+
+```bash
+curl -fsS https://auth.example.com/application/o/transmute/.well-known/openid-configuration
+```
+
+## Configure Docker and HTTPS
+
+In the Compose project directory, put `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` and `AUTH_SECRET_KEY` in a private `.env` file, one `NAME=value` per line. Generate a separate, stable signing secret with `openssl rand -hex 64` for `AUTH_SECRET_KEY`. Restrict the file to the service operator and exclude it from version control.
+
+Add this block under the existing `transmute` service. Keep the original volume and loopback binding.
+
+```yaml
+    environment:
+      APP_URL: https://files.example.com
+      AUTH_SECRET_KEY: ${AUTH_SECRET_KEY:?Set AUTH_SECRET_KEY}
+      ALLOW_UNAUTHENTICATED: "false"
+      OIDC_ISSUER_URL: https://auth.example.com/application/o/transmute/
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:?Set OIDC_CLIENT_ID}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:?Set OIDC_CLIENT_SECRET}
+      OIDC_DISPLAY_NAME: Authentik
+      OIDC_AUTO_CREATE_USERS: "false"
+      OIDC_AUTO_LAUNCH: "false"
+```
+
+```bash
+docker compose config --quiet
+docker compose up -d transmute
+curl -fsS http://127.0.0.1:3313/api/oidc/config
+```
+
+Check for `enabled: true` and the display name `Authentik`. This confirms that Transmute sees the configuration. The next step tests the actual login.
+
+Configure your [reverse proxy](/docs/reverse-proxy/) to forward the entire HTTPS site to `http://127.0.0.1:3313`, preserving the host and original scheme. For [Caddy](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy) running directly on the host with DNS and certificate issuance already configured, the site block is short.
+
+```text
+files.example.com {
+    reverse_proxy 127.0.0.1:3313
+}
+```
+
+## Link an account and test access
+
+1. Sign in at the HTTPS address with the test member’s local password. Open **My Account → Link SSO**, authenticate with Authentik, verify the identity shown and confirm with the local password. Matching email addresses alone do not link accounts.
+2. Open a private browser window and sign in through **Authentik**. Convert a sample file. Check that signing back in locally as the same member shows the same file.
+3. Try an identity outside the permitted group. Confirm that Authentik rejects the request. An allowed identity without a link should also be unable to start a new Transmute account with automatic creation disabled.
+
+These settings keep local passwords and API keys available. Group membership controls the Authentik sign-in path. When someone leaves, [disable their Transmute account](/docs/authentication/#disable-a-user) as well. Automatic launch changes the sign-in screen and does not enforce SSO across the API.
+
+## Troubleshoot a failed redirect
+
+A redirect mismatch usually means the scheme, hostname or callback path differs. For a sub-path such as `/tools`, include it in both `APP_URL` and the callback before `/api/oidc/callback`. If discovery fails inside Docker, check DNS and certificate trust from the container. The [OIDC reference](/docs/oidc/) explains how to use an internal discovery address while keeping the public issuer.
