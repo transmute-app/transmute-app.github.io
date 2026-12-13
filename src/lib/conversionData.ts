@@ -1,5 +1,5 @@
 import graph from '../data/conversions.json'
-import formats from '../data/media_types.json'
+import formats from '../data/catalogFormats.json'
 
 export interface MediaType {
   id?: string
@@ -12,7 +12,7 @@ export interface MediaType {
   sample_file?: string
 }
 
-// Reviewed snapshot of the compatibility registry. Refresh with npm run refresh-conversions.
+// Deployments refresh the registry before prerendering. Local builds use the same snapshot offline.
 // A deployment's own format list remains authoritative for its installed converters.
 export const conversions = Object.entries(graph).flatMap(([input_format, outputs]) =>
   outputs.map((output_format) => ({ input_format, output_format })),

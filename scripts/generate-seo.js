@@ -15,6 +15,7 @@ import { copyFileSync, readFileSync, writeFileSync, readdirSync } from 'node:fs'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import fm from 'front-matter'
+import { catalogFormats } from './conversion-catalog.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const PUBLIC = resolve(__dirname, '..', 'public')
@@ -160,18 +161,10 @@ const docs = mdxFiles
 
 // ── Load media types ─────────────────────────────────────────────────
 
-const mediaTypes = JSON.parse(readFileSync(MEDIA_TYPES_PATH, 'utf-8'))
-  .filter((mt) => mt.id && !mt.hide)
-
-// Keep homepage counts current without shipping the conversion graph in its bundle.
+// Use the same active formats for the sitemap, route metadata and React views.
 const conversionGraph = JSON.parse(readFileSync(resolve(__dirname, '../src/data/conversions.json'), 'utf-8'))
-const visibleFormatIds = new Set(mediaTypes.map(({ id }) => id.toLowerCase()))
-const publicPairs = new Set(Object.entries(conversionGraph).flatMap(([from, outputs]) =>
-  visibleFormatIds.has(from.toLowerCase())
-    ? outputs.filter((to) => visibleFormatIds.has(to.toLowerCase())).map((to) => `${from.toLowerCase()}:${to.toLowerCase()}`)
-    : [],
-))
-writeFileSync(resolve(__dirname, '../src/data/catalogStats.json'), `${JSON.stringify({ formats: mediaTypes.length, conversions: publicPairs.size }, null, 2)}\n`)
+const mediaTypes = catalogFormats(conversionGraph, JSON.parse(readFileSync(MEDIA_TYPES_PATH, 'utf-8')))
+writeFileSync(resolve(__dirname, '../src/data/catalogFormats.json'), JSON.stringify(mediaTypes, null, 2) + '\n')
 
 // ── Generate sitemap.xml ─────────────────────────────────────────────
 

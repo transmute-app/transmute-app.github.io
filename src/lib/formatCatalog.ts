@@ -9,9 +9,12 @@ const categoryMetadata = buildCategoryMetadata(mediaTypes)
 const visibleIds = new Set(mediaTypes.filter((format) => format.id && !format.hide).map((format) => format.id!.toLowerCase()))
 const outputs = new Map<string, Set<string>>()
 const inputs = new Map<string, Set<string>>()
+// The exporter uses "unsigned" when the output is the file inside a signed container.
+const signedContainers = new Set<string>()
 for (const pair of conversions) {
   const from = pair.input_format.toLowerCase()
   const to = pair.output_format.toLowerCase()
+  if (to === 'unsigned') signedContainers.add(from)
   if (!visibleIds.has(from) || !visibleIds.has(to)) continue
   if (!outputs.has(from)) outputs.set(from, new Set())
   if (!inputs.has(to)) inputs.set(to, new Set())
@@ -27,6 +30,7 @@ export const formatCatalog = mediaTypes.filter((format) => format.id && !format.
     name: format.full_name ?? id.toUpperCase(),
     slug: formatSlug(id),
     category: getCategory(categoryMetadata.formatToCategory, id),
+    extractsOriginal: signedContainers.has(id),
     outputs: [...(outputs.get(id) ?? [])].sort(),
     inputs: [...(inputs.get(id) ?? [])].sort(),
   }
@@ -35,7 +39,6 @@ export const formatCatalog = mediaTypes.filter((format) => format.id && !format.
 export type CatalogFormat = (typeof formatCatalog)[number]
 export const formatsById = new Map(formatCatalog.map((format) => [format.id, format]))
 export const formatCategories = categoryMetadata.orderedCategories.filter((category) => formatCatalog.some((format) => format.category === category))
-export const publicConversionCount = formatCatalog.reduce((total, format) => total + format.outputs.length, 0)
 
 export function matchesFormat(format: CatalogFormat, query: string) {
   const normalized = query.trim().toLowerCase().replace(/^\./, '')

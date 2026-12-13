@@ -24,7 +24,7 @@ const headings: Record<string, string> = {
 }
 
 function ConversionDiagram({ format }: { format: CatalogFormat }) {
-  const exporting = format.outputs.length > 0
+  const exporting = format.outputs.length > 0 || format.extractsOriginal
   const options = previewFormats(exporting ? format.outputs : format.inputs, format.id, exporting ? 'outputs' : 'inputs').slice(0, 3)
   return <div className="format-route-preview" aria-label={`${format.id.toUpperCase()} conversion overview`}>
     <div className="format-preview-bar"><span className="formats-live-dot" /> On your Transmute instance</div>
@@ -32,8 +32,9 @@ function ConversionDiagram({ format }: { format: CatalogFormat }) {
       <span className="formats-eyebrow">{exporting ? 'Start with your file' : 'Choose your source file'}</span>
       {exporting ? <div className="format-file-tile" data-category={format.category}><FormatIcon category={format.category} /><strong>.{format.id}</strong><span>{format.category} file</span></div> : <div className="format-preview-options">{options.map((id) => <Link key={id} to={conversionHref(id, format.id, format.id)} aria-label={`${id.toUpperCase()} to ${format.id.toUpperCase()} instructions`}>{id.toUpperCase()}</Link>)}</div>}
       <div className="format-preview-arrow"><FaArrowDown aria-hidden="true" /></div>
-      {exporting ? <div className="format-preview-options">{options.map((id) => <Link key={id} to={conversionHref(format.id, id)} aria-label={`${format.id.toUpperCase()} to ${id.toUpperCase()} instructions`}>{id.toUpperCase()}</Link>)}</div> : <div className="format-file-tile" data-category={format.category}><FormatIcon category={format.category} /><strong>.{format.id}</strong><span>{format.category} file</span></div>}
-      <span className="format-preview-caption">Select a format for conversion instructions.</span>
+      {format.extractsOriginal ? <div className="format-preview-options"><span>Original file</span></div> :
+        exporting ? <div className="format-preview-options">{options.map((id) => <Link key={id} to={conversionHref(format.id, id)} aria-label={`${format.id.toUpperCase()} to ${id.toUpperCase()} instructions`}>{id.toUpperCase()}</Link>)}</div> : <div className="format-file-tile" data-category={format.category}><FormatIcon category={format.category} /><strong>.{format.id}</strong><span>{format.category} file</span></div>}
+      <span className="format-preview-caption">{format.extractsOriginal ? 'Transmute detects the file type after upload.' : 'Select a format for conversion instructions.'}</span>
     </div>
     <div className="format-preview-footer"><FaCheck aria-hidden="true" /> Self-hosted <span>•</span> No watermarks</div>
   </div>
@@ -63,7 +64,10 @@ export default function FormatDetail() {
   if (!format) return <NotFound />
 
   const guide = formatGuides[format.id]
-  const exporting = format.outputs.length > 0
+  const exporting = format.outputs.length > 0 || format.extractsOriginal
+  const intro = format.extractsOriginal
+    ? 'Extract the original file from a signed container. The output format depends on the file inside.'
+    : guide?.intro ?? `Choose a supported ${exporting ? 'output' : 'input'} below to see how to ${exporting ? 'convert' : 'create'} ${format.id.toUpperCase()} files on your Transmute instance.`
   const hasSample = format.sample_file !== 'None'
   const sampleName = format.sample_file ?? `${format.id}.${format.id}`
   const sampleDownload = `${SAMPLE_RAW}/${encodeURIComponent(sampleName)}`
@@ -75,15 +79,27 @@ export default function FormatDetail() {
   return <div className="formats-page"><div className="site-container formats-shell">
     <Breadcrumbs items={[{ label: 'Home', path: '/' }, { label: 'Conversions', path: '/conversions/' }, { label: format.id.toUpperCase(), path: `/conversions/${format.slug}/` }]} />
     <section className="format-detail-hero">
-      <div><span className="format-category-label" data-category={format.category}><FormatIcon category={format.category} /> {format.category} conversion</span><h1>{headings[format.id] ?? `${format.id.toUpperCase()} file converter`}</h1><p className="format-full-name">{format.name}</p><p className="format-intro">{guide?.intro ?? `Choose a supported ${exporting ? 'output' : 'input'} below to see how to ${exporting ? 'convert' : 'create'} ${format.id.toUpperCase()} files on your Transmute instance.`}</p>
+      <div><span className="format-category-label" data-category={format.category}><FormatIcon category={format.category} /> {format.category} conversion</span><h1>{headings[format.id] ?? `${format.id.toUpperCase()} file converter`}</h1><p className="format-full-name">{format.name}</p><p className="format-intro">{intro}</p>
         <div className="format-hero-actions"><Link to="/docs/getting-started/" className="formats-button"><FaDocker aria-hidden="true" /> Install Transmute <FaArrowRight aria-hidden="true" /></Link><a href="#conversion-options" className="formats-text-link">Explore conversions <FaArrowDown aria-hidden="true" /></a></div>
         <p className="format-hero-note">Free, open-source software. Convert on your own instance.</p>
       </div>
       <ConversionDiagram format={format} />
     </section>
-    <div className="format-facts"><div><span>OUTPUT FORMATS</span><strong>{format.outputs.length}</strong></div><div><span>EXTENSIONS</span><strong>{(format.extensions ?? [format.id]).map((extension) => `.${extension}`).join(', ')}</strong></div><div><span>INPUT FORMATS</span><strong>{format.inputs.length}</strong></div></div>
+    <div className="format-facts"><div><span>OUTPUT FORMATS</span><strong>{format.extractsOriginal ? 'Detected on upload' : format.outputs.length}</strong></div><div><span>EXTENSIONS</span><strong>{(format.extensions ?? [format.id]).map((extension) => `.${extension}`).join(', ')}</strong></div><div><span>INPUT FORMATS</span><strong>{format.inputs.length}</strong></div></div>
     <ConversionWorkflow format={format} />
-    <div id="conversion-options" className="format-conversion-options"><div className="formats-section-heading"><div><span className="formats-eyebrow">Find your conversion</span><h2>{format.id.toUpperCase()} conversion options</h2></div><p>Select an input or output for instructions on that exact conversion.</p></div><div className={`format-direction-panels ${format.inputs.length && format.outputs.length ? 'has-both-directions' : ''}`}><ConversionRoutes format={format} direction="from" /><ConversionRoutes format={format} direction="to" /></div><p className="format-availability">Available formats depend on the converters installed on your instance.</p></div>
+    <div id="conversion-options" className="format-conversion-options">
+      {format.extractsOriginal ? <div className="formats-section-heading">
+        <h2>Extract the original file</h2>
+        <p>Upload the signed file in Convert mode. Choose the detected format, run the conversion, and download the original file. Extraction does not verify the signature.</p>
+      </div> : <>
+        <div className="formats-section-heading"><div><span className="formats-eyebrow">Find your conversion</span><h2>{format.id.toUpperCase()} conversion options</h2></div><p>Select an input or output for instructions on that exact conversion.</p></div>
+        <div className={`format-direction-panels ${format.inputs.length && format.outputs.length ? 'has-both-directions' : ''}`}>
+          <ConversionRoutes format={format} direction="from" />
+          <ConversionRoutes format={format} direction="to" />
+        </div>
+      </>}
+      <p className="format-availability">Available formats depend on the converters installed on your instance.</p>
+    </div>
     {steps.length > 0 && <section className="format-how-to"><div className="formats-section-heading"><div><span className="formats-eyebrow">From upload to download</span><h2>How to {exporting ? 'convert' : 'create'} {format.id.toUpperCase()} files</h2></div><Link to="/docs/getting-started/" className="formats-text-link">First time? Set up Transmute <FaArrowRight aria-hidden="true" /></Link></div><ol>{steps.map((step, index) => <li key={step}><span className="format-step-number">0{index + 1}</span><h3>{stepLabels[index]}</h3><p>{step}</p></li>)}</ol></section>}
     {guide && <section className="format-guide"><div className="format-guide-intro"><h2>{format.id.toUpperCase()} conversion tips</h2><p>Choose an output and understand what changes during conversion.</p></div><div className="format-guide-questions">{guide.sections.map((section, index) => <details key={section.title} open={index === 0}><summary><h3>{section.title}</h3><FaChevronDown aria-hidden="true" /></summary><p>{section.text}</p></details>)}</div></section>}
     {hasSample && <section className="format-sample"><div className="format-sample-icon" data-category={format.category}><FormatIcon category={format.category} /></div><div><h2>Try a sample {format.id.toUpperCase()} file</h2><p>Use a test file to explore the workflow on your instance.</p></div><div className="format-sample-actions"><a href={sampleDownload} download={sampleName} onClick={(event) => {

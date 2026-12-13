@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom'
 import { FaArrowRight, FaDocker, FaMagnifyingGlass, FaXmark, FaLayerGroup } from 'react-icons/fa6'
 import { useSEO } from '../hooks/useSEO'
 import { CONVERSIONS_METADATA } from '../seo'
-import { formatCatalog, formatsById, formatCategories, publicConversionCount, matchesFormat, previewFormats, conversionHref } from '../lib/formatCatalog'
+import { formatCatalog, formatsById, formatCategories, matchesFormat, previewFormats, conversionHref } from '../lib/formatCatalog'
+import catalogStats from '../data/catalogStats.json'
 import FormatIcon from '../components/FormatIcon'
 import Breadcrumbs from '../components/Breadcrumbs'
 import PageHeading from '../components/PageHeading'
@@ -34,8 +35,15 @@ export default function Conversions() {
   return <div className="formats-page"><div className="site-container formats-shell">
     <Breadcrumbs items={[{ label: 'Home', path: '/' }, { label: 'Conversions', path: '/conversions/' }]} />
     <section className="formats-directory-hero">
-      <div><PageHeading eyebrow="The Transmute format library">Supported file conversions.<br /><em>Find your next format.</em></PageHeading><p>Images, documents, video, audio and more. Find your file type, explore its outputs, and convert it on your own Transmute instance.</p></div>
-      <div className="formats-directory-intro"><div className="formats-stat"><strong>{formatCatalog.length}</strong><span>file formats</span></div><div className="formats-stat"><strong>{publicConversionCount.toLocaleString('en-US')}</strong><span>conversion paths</span></div><Link to="/docs/getting-started/" className="formats-text-link"><FaDocker aria-hidden="true" /> Set up your converter <FaArrowRight aria-hidden="true" /></Link></div>
+      <div>
+        <PageHeading eyebrow="The Transmute format library">Supported file conversions.<br /><em>Find your next format.</em></PageHeading>
+        <p>Transmute’s {catalogStats.converters} converters support {catalogStats.uniquePairs.toLocaleString('en-US')} unique input → output pairs. {catalogStats.multiConverterPairs.toLocaleString('en-US')} pairs work with more than one converter.</p>
+      </div>
+      <div className="formats-directory-intro">
+        <div className="formats-stat"><strong>{catalogStats.formats}</strong><span>file formats</span></div>
+        <div className="formats-stat"><strong>{catalogStats.conversions.toLocaleString('en-US')}</strong><span>conversion paths</span></div>
+        <Link to="/docs/getting-started/" className="formats-text-link"><FaDocker aria-hidden="true" /> Set up your converter <FaArrowRight aria-hidden="true" /></Link>
+      </div>
     </section>
     <div className="formats-browser">
       <aside className="formats-categories" aria-label="Filter by file category"><h2>Browse by type</h2><div className="formats-category-buttons">
@@ -52,7 +60,10 @@ export default function Conversions() {
           const shown = (searchBy === 'output' && query ? candidates.filter((id) => matchesFormat(formatsById.get(id)!, query)) : candidates).slice(0, 4)
           return <article className="format-card" key={format.id} data-category={format.category}>
             <Link className="format-card-main" to={`/conversions/${format.slug}/`}><span className="format-card-icon"><FormatIcon category={format.category} /></span><span><h3>{format.id.toUpperCase()}<span> converter</span></h3><p>{format.name}</p></span><FaArrowRight aria-hidden="true" /></Link>
-            <div className="format-card-outputs"><span>{format.outputs.length ? 'Convert to' : 'Available as output'}</span><div>{shown.map((id) => <Link key={id} to={conversionHref(format.id, id)} aria-label={`${format.id.toUpperCase()} to ${id.toUpperCase()} instructions`} className={query && searchBy === 'output' ? 'is-match' : ''}>{id.toUpperCase()}</Link>)}<a href={`/conversions/${format.slug}/#${format.outputs.length ? 'convert-from' : 'convert-to'}`} aria-label={`${format.outputs.length > shown.length ? `+${format.outputs.length - shown.length} more` : 'View options'} — ${format.id.toUpperCase()} conversion options`}>{format.outputs.length > shown.length ? `+${format.outputs.length - shown.length} more` : 'View options'} <FaArrowRight aria-hidden="true" /></a></div></div>
+            {format.extractsOriginal ? <div className="format-card-outputs">
+              <span>Extract the original file</span>
+              <div><a href={`/conversions/${format.slug}/#conversion-options`}>View instructions <FaArrowRight aria-hidden="true" /></a></div>
+            </div> : <div className="format-card-outputs"><span>{format.outputs.length ? 'Convert to' : 'Available as output'}</span><div>{shown.map((id) => <Link key={id} to={conversionHref(format.id, id)} aria-label={`${format.id.toUpperCase()} to ${id.toUpperCase()} instructions`} className={query && searchBy === 'output' ? 'is-match' : ''}>{id.toUpperCase()}</Link>)}<a href={`/conversions/${format.slug}/#${format.outputs.length ? 'convert-from' : 'convert-to'}`} aria-label={`${format.outputs.length > shown.length ? `+${format.outputs.length - shown.length} more` : 'View options'} — ${format.id.toUpperCase()} conversion options`}>{format.outputs.length > shown.length ? `+${format.outputs.length - shown.length} more` : 'View options'} <FaArrowRight aria-hidden="true" /></a></div></div>}
           </article>
         })}</div> : <div className="formats-empty"><FaMagnifyingGlass aria-hidden="true" /><h3>No formats found.</h3><p>Try a file extension like PNG or a name like Excel, or clear the category filter.</p><button type="button" onClick={resetFilters}>Show all formats <FaArrowRight aria-hidden="true" /></button></div>}
       </section>

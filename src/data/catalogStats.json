@@ -1,4 +1,7 @@
 {
   "formats": 172,
-  "conversions": 2984
+  "conversions": 3177,
+  "converters": 23,
+  "uniquePairs": 3139,
+  "multiConverterPairs": 38
 }

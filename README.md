@@ -50,6 +50,8 @@ The site will be available at `http://localhost:5173`.
 | `npm run build` | Type-check and build for production |
 | `npm run preview` | Preview the production build locally |
 | `npm run lint` | Run ESLint across the project |
+| `npm run refresh-conversions` | Pull the production Transmute image and export the conversion catalog with Docker |
+| `npm run check-seo` | Check the built pages, including conversion totals and links |
 
 ## Project Structure
 
@@ -107,7 +109,13 @@ This project is open source under the [MIT License](https://github.com/transmute
 
 `npm run build` builds the browser bundle and a temporary server bundle, then prerenders every sitemap URL using the same React components. Only `dist/` is deployed to GitHub Pages; no runtime Node server is needed. React hydrates the generated content for search, navigation and other interactive features. Unknown URLs use the static, noindex `404.html`.
 
-Conversion pages use the reviewed compatibility snapshot in `src/data/conversions.json`. To update it, run `npm run refresh-conversions`, review the changed directions against the published registry, then run `npm run lint`, `npm run build` and `npm run check-seo`. Builds do not require the registry to be online. Refresh this snapshot when releasing changes to format support; the app instance remains authoritative for its installed converters.
+### Conversion catalog
+
+The Pages workflow checks `ghcr.io/transmute-app/transmute:latest` on each deployment and hourly at 17 minutes past the hour. Scheduled runs skip the build when the image digest matches the deployed `/reference_data/conversion-image.txt`. The workflow runs the image’s own `export_supported_conversions.py` with networking disabled and caches the resulting catalog by image digest, generator code and format metadata. A failed refresh or page check stops deployment and leaves the previous site online.
+
+The homepage and format directory read `src/data/catalogStats.json`. Each converter contributes one path per input/output pair. The links in `src/data/conversions.json` list each pair once. The P7M extraction path counts as a pair, while its `unsigned` placeholder stays hidden. New formats get pages automatically. Add names, categories, aliases and sample details to `src/data/media_types.json` as they become available.
+
+Deployment refreshes the build workspace without committing to this repository. Local builds and pull request checks use the checked-in snapshot and need no Docker daemon. To update that snapshot locally, run `npm run refresh-conversions` with Docker running, then `npm run build` and `npm run check-seo`. A self-hosted instance may have different converters installed.
 
 Format-specific editorial content lives in `src/content/formatGuides.ts`. Comparison pages live in `src/content/comparisons/*.mdx` and are discovered automatically for routes, metadata and the sitemap. Check vendor facts and update the review date when editing comparisons.
 

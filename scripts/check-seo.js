@@ -142,7 +142,19 @@ console.log(`Documentation checks passed: ${searchEntries.length} search targets
 const conversionGraph = JSON.parse(await readFile('src/data/conversions.json', 'utf8'))
 const formatData = JSON.parse(await readFile('src/data/media_types.json', 'utf8'))
 assert.deepEqual(JSON.parse(await readFile('dist/reference_data/media_types.json', 'utf8')), formatData, 'Published format registry must match the source data')
-const idsBySlug = new Map(formatData.filter((format) => format.id).map((format) => [format.id.replace(/\//g, '-'), format.id]))
+const activeFormats = JSON.parse(await readFile('src/data/catalogFormats.json', 'utf8'))
+const stats = JSON.parse(await readFile('src/data/catalogStats.json', 'utf8'))
+const idsBySlug = new Map(activeFormats.map(({ id }) => [id.replace(/\//g, '-'), id]))
+assert.equal(idsBySlug.size, stats.formats, 'Format count must match the active catalog')
+assert.equal(Object.values(conversionGraph).flat().length, stats.uniquePairs, 'Pair count must match the graph')
+const conversionsPage = (await readFile('dist/conversions/index.html', 'utf8')).replaceAll('<!-- -->', '')
+const paths = stats.conversions.toLocaleString('en-US')
+assert(home.replaceAll('<!-- -->', '').includes(`${stats.formats} formats. <span>${paths} conversion paths.`))
+assert(conversionsPage.includes(`<strong>${stats.formats}</strong><span>file formats</span>`))
+assert(conversionsPage.includes(`<strong>${paths}</strong><span>conversion paths</span>`))
+assert(conversionsPage.includes(`${stats.converters} converters support ${stats.uniquePairs.toLocaleString('en-US')} unique input → output pairs`))
+assert(conversionsPage.includes(`${stats.multiConverterPairs.toLocaleString('en-US')} pairs work with more than one converter`))
+const linkedPairs = new Set()
 let pairLinks = 0
 for (const route of routes.filter((route) => route.startsWith('/conversions/'))) {
   const html = await readFile(`dist${route}index.html`, 'utf8')
@@ -152,8 +164,19 @@ for (const route of routes.filter((route) => route.startsWith('/conversions/')))
     const from = url.searchParams.get('from') ?? context
     const to = url.searchParams.get('to') ?? context
     assert(context && from && to && conversionGraph[from]?.includes(to), `Invalid conversion selection: ${url}`)
+    linkedPairs.add(`${from}:${to}`)
     pairLinks++
   }
 }
-assert(pairLinks > 0, 'Missing pair-preserving conversion links')
+const visible = new Set(idsBySlug.values())
+for (const [from, outputs] of Object.entries(conversionGraph)) {
+  if (!visible.has(from)) continue
+  for (const to of outputs) {
+    if (visible.has(to)) assert(linkedPairs.has(`${from}:${to}`), `Missing conversion: ${from} → ${to}`)
+  }
+}
+if (conversionGraph.p7m?.includes('unsigned')) {
+  const p7m = await readFile('dist/conversions/p7m/index.html', 'utf8')
+  assert(p7m.includes('Extract the original file') && !p7m.includes('?to=unsigned'))
+}
 console.log(`Conversion flow checks passed for ${pairLinks} supported pair links.`)

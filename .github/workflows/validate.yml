@@ -16,5 +16,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint
+      - run: node --test scripts/conversion-catalog.test.js
       - run: npm run build
       - run: npm run check-seo

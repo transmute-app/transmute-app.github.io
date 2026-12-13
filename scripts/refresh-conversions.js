@@ -1,19 +1,20 @@
-import { writeFile } from 'node:fs/promises'
+import { execFileSync } from 'node:child_process'
+import { readFile, writeFile } from 'node:fs/promises'
+import { buildSnapshot } from './conversion-catalog.js'
 
-const source = 'https://raw.githubusercontent.com/transmute-app/conversion-compatibility/main/supported_conversions.json'
-const response = await fetch(source)
-if (!response.ok) throw new Error(`Compatibility registry: HTTP ${response.status}`)
-const pairs = await response.json()
-if (!Array.isArray(pairs) || pairs.length === 0) throw new Error('Empty compatibility registry')
-const graph = new Map()
-for (const pair of pairs) {
-  if (typeof pair.input_format !== 'string' || typeof pair.output_format !== 'string') {
-    throw new Error('Invalid compatibility pair')
-  }
-  if (!graph.has(pair.input_format)) graph.set(pair.input_format, new Set())
-  graph.get(pair.input_format).add(pair.output_format)
-}
-await writeFile('src/data/conversions.json', JSON.stringify(Object.fromEntries(
-  [...graph].sort(([a], [b]) => a.localeCompare(b)).map(([input, outputs]) => [input, [...outputs].sort()]),
-), null, 2) + '\n')
-console.log('Updated compatibility snapshot. Review the diff and run npm run build before committing.')
+const repository = 'ghcr.io/transmute-app/transmute'
+// CI resolves latest once so the exported data and the deployed digest agree.
+const digest = process.env.TRANSMUTE_IMAGE_DIGEST
+if (digest && !/^sha256:[0-9a-f]{64}$/.test(digest)) throw new Error('Invalid Transmute image digest')
+const image = digest ? `${repository}@${digest}` : `${repository}:latest`
+console.log(`Exporting supported conversions from ${image}`)
+const output = execFileSync('docker', [
+  'run', '--rm', digest ? '--pull=missing' : '--pull=always', '--network=none', '--entrypoint', 'sh', image,
+  '-ec', 'python /app/backend/export_supported_conversions.py --output /tmp/paths.json >&2; cat /tmp/paths.json',
+], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 16 * 1024 * 1024 })
+
+const mediaTypes = JSON.parse(await readFile('src/data/media_types.json', 'utf8'))
+const { graph, stats } = buildSnapshot(JSON.parse(output), mediaTypes)
+await writeFile('src/data/conversions.json', JSON.stringify(graph, null, 2) + '\n')
+await writeFile('src/data/catalogStats.json', JSON.stringify(stats, null, 2) + '\n')
+console.log('Updated compatibility snapshot', stats)

@@ -3,6 +3,8 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '17 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -12,11 +14,34 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name != 'schedule' }}
 
 jobs:
-  build:
+  production:
     runs-on: ubuntu-latest
+    outputs:
+      digest: ${{ steps.image.outputs.digest }}
+    steps:
+      - name: Check the latest production image
+        id: image
+        run: |
+          digest=$(docker buildx imagetools inspect ghcr.io/transmute-app/transmute:latest --format '{{println .Manifest.Digest}}')
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || exit 1
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]]; then
+            deployed=$(curl -fsS --max-time 15 https://transmute.sh/reference_data/conversion-image.txt || true)
+            if [[ "$deployed" == "$digest" ]]; then
+              echo "The site already lists conversions for $digest"
+              exit 0
+            fi
+          fi
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: production
+    if: needs.production.outputs.digest != ''
+    runs-on: ubuntu-latest
+    env:
+      TRANSMUTE_IMAGE_DIGEST: ${{ needs.production.outputs.digest }}
     steps:
       - uses: actions/checkout@v4
 
@@ -25,8 +50,20 @@ jobs:
           node-version: 20
           cache: npm
 
+      - name: Reuse the catalog for this production image
+        id: catalog
+        uses: actions/cache@v4
+        with:
+          path: |
+            src/data/conversions.json
+            src/data/catalogStats.json
+          key: conversions-${{ env.TRANSMUTE_IMAGE_DIGEST }}-${{ hashFiles('scripts/refresh-conversions.js', 'scripts/conversion-catalog.js', 'src/data/media_types.json') }}
+      - if: steps.catalog.outputs.cache-hit != 'true'
+        run: npm run refresh-conversions
       - run: npm ci
       - run: npm run build
+      - run: npm run check-seo
+      - run: echo "$TRANSMUTE_IMAGE_DIGEST" > dist/reference_data/conversion-image.txt
 
       - uses: actions/upload-pages-artifact@v3
         with:

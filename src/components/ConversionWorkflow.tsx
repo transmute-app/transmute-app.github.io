@@ -8,6 +8,7 @@ const subscribe = () => () => {}
 
 function conversionNotes(from: CatalogFormat, to: CatalogFormat) {
   const notes: string[] = []
+  if (from.id === 'tgs' && to.id === 'mp4') notes.push('TGS to MP4 requires FFmpeg on your Transmute instance. The Docker image includes it.')
   if (from.id === 'png' && ['jpg', 'jpeg'].includes(to.id)) notes.push('JPEG cannot keep transparency. Transmute puts transparent pixels on a white background; check the edges of logos and cutouts.')
   if (from.category === 'Image' && ['webp', 'avif'].includes(to.id)) notes.push(`${to.id.toUpperCase()} supports transparency and quality settings. Start with medium quality, then compare file size and fine detail with the original.`)
   if (from.category === 'Video' && to.category === 'Audio') notes.push('This exports audio only. The input needs an audio track; the downloaded result will have no picture.')

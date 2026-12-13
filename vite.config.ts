@@ -82,7 +82,7 @@ interface MediaTypeEntry {
 
 async function getRouteMetadata() {
   const docsDir = path.resolve(process.cwd(), 'src', 'content', 'docs')
-  const mediaTypesPath = path.resolve(process.cwd(), 'src', 'data', 'media_types.json')
+  const mediaTypesPath = path.resolve(process.cwd(), 'src', 'data', 'catalogFormats.json')
 
   const [mediaTypesRaw, docFileNames] = await Promise.all([
     readFile(mediaTypesPath, 'utf8'),
