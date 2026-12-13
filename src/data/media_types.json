@@ -1,5 +1,19 @@
 [
   {
+    "id": "3g2",
+    "full_name": "3rd Generation Partnership Project 2 File Format",
+    "classification": "video",
+    "description": "3G2 is a multimedia container developed by the 3rd Generation Partnership Project 2 (3GPP2) for phones on CDMA2000 networks. It can store video, audio, and timed text in a single file.",
+    "extensions": [
+      "3g2",
+      "3gpp2"
+    ],
+    "aliases": [
+      "3g2",
+      "3gpp2"
+    ]
+  },
+  {
     "id": "3gp",
     "full_name": "3rd Generation Partnership Project",
     "classification": "video",
@@ -762,6 +776,18 @@
     ]
   },
   {
+    "id": "m2ts",
+    "full_name": "Blu-ray MPEG-2 Transport Stream",
+    "classification": "video",
+    "description": "M2TS is a variant of the MPEG-2 Transport Stream format used on Blu-ray discs. It can carry video, multiple audio tracks, and subtitles in a single file. Some software also uses the .m2ts extension when importing AVCHD recordings.",
+    "extensions": [
+      "m2ts"
+    ],
+    "aliases": [
+      "m2ts"
+    ]
+  },
+  {
     "id": "m4a",
     "full_name": "MPEG-4 Audio",
     "classification": "audio",
@@ -959,6 +985,18 @@
     ]
   },
   {
+    "id": "mts",
+    "full_name": "AVCHD MPEG-2 Transport Stream",
+    "classification": "video",
+    "description": "MTS is a file extension used by AVCHD camcorders to store high-definition video and audio. The files use the same MPEG-2 transport stream format as M2TS files.",
+    "extensions": [
+      "mts"
+    ],
+    "aliases": [
+      "mts"
+    ]
+  },
+  {
     "id": "muse",
     "full_name": "Adobe Muse Document",
     "classification": "document",
@@ -1044,9 +1082,9 @@
   },
   {
     "id": "off",
-    "full_name": "",
-    "classification": "",
-    "description": "",
+    "full_name": "Object File Format",
+    "classification": "model",
+    "description": "OFF, or Object File Format, represents the surface of a 3D model as a polygon mesh. It lists the coordinates of each vertex and identifies which vertices form each face.",
     "extensions": [
       "off"
     ],
