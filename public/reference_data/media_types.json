@@ -1,5 +1,17 @@
 [
   {
+    "id": "3ds",
+    "full_name": "3D Studio Mesh",
+    "classification": "model",
+    "description": "3DS is the original mesh format for Autodesk 3D Studio on DOS. It stores 3D geometry and can also include materials, lights, cameras, and keyframes for moving, rotating, and scaling objects.",
+    "extensions": [
+      "3ds"
+    ],
+    "aliases": [
+      "3ds"
+    ]
+  },
+  {
     "id": "3g2",
     "full_name": "3rd Generation Partnership Project 2 File Format",
     "classification": "video",
@@ -310,6 +322,18 @@
     ]
   },
   {
+    "id": "dae",
+    "full_name": "COLLADA Digital Asset Exchange",
+    "classification": "model",
+    "description": "DAE files use the COLLADA standard to exchange 3D scenes between applications. They describe geometry, materials, animations, and the arrangement of objects in a scene using XML.",
+    "extensions": [
+      "dae"
+    ],
+    "aliases": [
+      "dae"
+    ]
+  },
+  {
     "id": "dcx",
     "full_name": "Multipage PCX Image File",
     "classification": "image",
@@ -491,6 +515,18 @@
     ]
   },
   {
+    "id": "fbx",
+    "full_name": "Autodesk Filmbox",
+    "classification": "model",
+    "description": "FBX is an Autodesk format for exchanging 3D models and animations between modeling tools and game engines. A single file can store a character's mesh, skeleton, and animation clips.",
+    "extensions": [
+      "fbx"
+    ],
+    "aliases": [
+      "fbx"
+    ]
+  },
+  {
     "id": "feather",
     "full_name": "Feather",
     "classification": "data",
@@ -586,6 +622,18 @@
     ],
     "aliases": [
       "glb"
+    ]
+  },
+  {
+    "id": "gltf",
+    "full_name": "GL Transmission Format",
+    "classification": "model",
+    "description": "glTF is an open standard for delivering 3D models and scenes to applications. A .gltf file describes the scene in JSON and can embed geometry and textures or reference them in separate files.",
+    "extensions": [
+      "gltf"
+    ],
+    "aliases": [
+      "gltf"
     ]
   },
   {
@@ -2030,6 +2078,18 @@
     ],
     "aliases": [
       "woff2"
+    ]
+  },
+  {
+    "id": "x",
+    "full_name": "DirectX Model File",
+    "classification": "model",
+    "description": "Microsoft introduced the X file format with DirectX 2.0 for storing 3D models. X files use templates to describe meshes, materials, and animations in text or binary form.",
+    "extensions": [
+      "x"
+    ],
+    "aliases": [
+      "x"
     ]
   },
   {
