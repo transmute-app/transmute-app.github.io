@@ -82,11 +82,12 @@ For OIDC configuration variables, please see [OIDC / SSO Integration](/docs/oidc
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `TRANSMUTE_FFMPEG_ACCEL` | `none` | Set to `nvidia` for H.264 encoding with NVENC and hardware decoding with NVDEC on compatible inputs. Applies to **Convert** jobs only. |
+| `TRANSMUTE_FFMPEG_ACCEL` | `none` | Choose one mode. `qsv` (Intel Quick Sync) and `vaapi` accelerate H.264 encoding for **Convert** and **Compress**. `nvidia` enables NVENC and, on compatible inputs, NVDEC for **Convert** only. |
+| `TRANSMUTE_FFMPEG_VAAPI_DEVICE` | `/dev/dri/renderD128` | Render device inside the container for `vaapi` only. Set this to the Intel GPU’s path on a multi-GPU host. QSV uses the default device. |
 | `TRANSMUTE_MESH_ACCEL` | `none` | Set to `nvidia` to render 3D models to PNG, JPEG or WebP with EGL. This works independently of video acceleration. |
 | `NVIDIA_DRIVER_CAPABILITIES` | `compute,utility` | The [NVIDIA runtime](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/docker-specialized.html#driver-capabilities) exposes CUDA through `compute`, video codecs through `video`, EGL through `graphics` and `nvidia-smi` through `utility`. |
 
-See the [GPU video conversion guide](/guides/gpu-video-conversion/) for Docker Compose setup, supported outputs and verification steps.
+See the [Intel](/guides/intel-video-encoding/) and [NVIDIA](/guides/gpu-video-conversion/#enable-nvidia-video-encoding) guides for Docker Compose setup, supported outputs and verification steps.
 
 ### Media URL imports on Synology
 

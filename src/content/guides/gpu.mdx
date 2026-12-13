@@ -29,6 +29,8 @@ The chart and table use medians from three runs per setting. Timings exclude upl
 
 ## Enable NVIDIA video encoding
 
+Using Intel graphics? Follow the [Quick Sync and VA-API guide](/guides/intel-video-encoding/) for conversion and compression.
+
 Transmute v2.3 supports NVENC for MP4. To reproduce the expanded output list and hardware decoding, use a build containing [the hardware decoding change](https://github.com/transmute-app/transmute/pull/378).
 
 Start with a Linux Docker host, an NVIDIA GPU with H.264 NVENC support and a working [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html#configuring-docker). Check that `nvidia-smi` lists the device on the host.

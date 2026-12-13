@@ -23,7 +23,7 @@
     "relatedLabel": "Set up Docker",
     "title": "How Much Faster Is GPU-Accelerated Video Conversion?",
     "description": "An RTX 2060 converted a 46.6-second MKV to MP4 in 1.10 seconds at High. Compare NVIDIA and CPU timings, file sizes and quality, then enable NVENC in Docker.",
-    "label": "GPU video conversion",
+    "label": "NVIDIA video conversion",
     "eyebrow": "NVIDIA benchmarks",
     "heading": "How much faster is",
     "accent": "GPU video conversion?",
@@ -31,6 +31,23 @@
     "example": "MKV to MP4 · High",
     "steps": [["Source clip", "46.6 s · 960 × 400"], ["Ryzen 7 5700G", "8.18 s"], ["GeForce RTX 2060", "1.10 s"]],
     "action": "Compare presets",
+    "compare": "handbrake"
+  },
+  {
+    "article": "intel",
+    "path": "/guides/intel-video-encoding/",
+    "related": "/docs/intel-benchmarks/",
+    "relatedLabel": "Intel benchmarks",
+    "title": "Intel Quick Sync and VA-API Video Encoding in Docker",
+    "description": "Set up Intel Quick Sync or VA-API in Docker Compose for H.264 conversion and compression. Find the render device, check permissions and verify GPU activity.",
+    "label": "Intel video encoding",
+    "eyebrow": "Intel GPU acceleration",
+    "heading": "Encode video with",
+    "accent": "Intel graphics",
+    "intro": "Use Quick Sync or VA-API to speed up H.264 conversion and compression in Transmute. On a Core i5-12600H, VA-API cut the time to convert a one-minute MP4 to MKV from 14.9 to 5.3 seconds.",
+    "example": "MP4 to MKV · Medium",
+    "steps": [["CPU", "14.9 s"], ["Quick Sync", "7.0 s"], ["VA-API", "5.3 s"]],
+    "action": "Set up Docker",
     "compare": "handbrake"
   },
   {

@@ -33,7 +33,7 @@
     "summary": "VERT can convert files directly on your device. Transmute sends the work to your own server so a phone, laptop and automated workflow can share the same converters.",
     "rows": [
       ["Where files go", "Uploads go to your Transmute instance", "Browser conversions use WebAssembly on your device"],
-      ["Video", "FFmpeg on your host with optional NVIDIA acceleration", "In-browser video where supported, with a server option for other jobs"],
+      ["Video", "FFmpeg on your host with optional Intel or NVIDIA acceleration", "In-browser video where supported, with a server option for other jobs"],
       ["Getting started", "Deploy with Docker or use PikaPods", "Open vert.sh or host the web app yourself"],
       ["Repeat work", "Call the REST API or save default output settings", "Select files and outputs in the browser"],
       ["License", "MIT", "AGPL-3.0"]
@@ -125,7 +125,7 @@
       ["Interface", "Web workspace and REST API", "Desktop application and command line"],
       ["Encoding controls", "Format-specific quality levels", "Device presets, filters, audio and subtitle controls"],
       ["Batch processing", "Mix video with other file types in a batch", "Queue video encodes"],
-      ["Hardware", "Optional NVIDIA H.264 encoding on the server", "Hardware encoders depend on your platform and device"]
+      ["Hardware", "Optional Intel or NVIDIA H.264 encoding on the server", "Hardware encoders depend on your platform and device"]
     ],
     "other": "You need precise control over cropping, subtitles, audio tracks or device presets for a video library.",
     "own": "You want to submit conversions from a browser or script and share the same server with people who also convert documents and images.",
