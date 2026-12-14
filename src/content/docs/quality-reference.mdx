@@ -60,6 +60,8 @@ You can also save default quality mappings per output format. If a conversion re
 
 The FFmpeg converter handles most audio and video outputs. It uses different quality controls depending on the target format family.
 
+The video flags below describe software encoding. For [Intel H.264 encoding](/guides/intel-video-encoding/), Quick Sync uses `-global_quality` and VA-API uses `-qp`. Both use 18, 23 and 28 for High, Medium and Low respectively. [Compare Intel conversion and compression results](/docs/intel-benchmarks/).
+
 The [NVIDIA video benchmarks](/docs/nvidia-benchmarks/) compare conversion time, file size and frame similarity at all three presets for MKV and MOV inputs.
 
 ### Video Outputs Using CRF + Preset

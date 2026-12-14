@@ -1,0 +1,33 @@
+---
+title: Intel H.264 Conversion and Compression Benchmarks
+description: Compare CPU, Quick Sync and VA-API times and output sizes for 1080p video on an Intel Core i5-12600H running Transmute in Docker.
+order: 6.6
+---
+
+# Intel H.264 Conversion and Compression Benchmarks
+
+A one-minute MP4 took **14.9 seconds** to convert to MKV on the CPU, **7.0 seconds** with Quick Sync and **5.3 seconds** with VA-API. The CPU produced the smallest file. To try either encoder, follow the [Intel GPU setup guide](/guides/intel-video-encoding/).
+
+**Thanks to [@sargonas](https://github.com/sargonas)** for running 36 jobs on his Intel Iris Xe system, verifying that both hardware encoders used the GPU and sharing the [results in PR #413](https://github.com/transmute-app/transmute/pull/413).
+
+## Time and file size
+
+All five tests below use the same 64 MB, 1080p H.264 MP4. Each cell shows elapsed time and output size. **Convert** changes the container and re-encodes the video. **Compress** keeps the MP4 container.
+
+| Job | CPU | QSV | VA-API |
+| --- | ---: | ---: | ---: |
+| Convert to MKV · Medium | 14.9 s · 38.9 MB | 7.0 s · 50.3 MB | 5.3 s · 54.4 MB |
+| Convert to MOV · High | 30.4 s · 63.8 MB | 6.7 s · 59.1 MB | 5.3 s · 87.3 MB |
+| Compress · Light | 13.0 s · 25.7 MB | 7.8 s · 37.1 MB | 5.9 s · 40.8 MB |
+| Compress · Balanced | 13.1 s · 14.0 MB | 7.0 s · 25.8 MB | 5.2 s · 24.4 MB |
+| Compress · Max | 16.3 s · 9.8 MB | 7.5 s · 17.6 MB | 4.9 s · 16.1 MB |
+
+For a 10 MB upload limit, only **Max** on the CPU fit this clip. If you can send 20 MB, both hardware encoders finished **Max** in less than half the CPU time. The same preset can produce different visual quality across encoders. These tests measured time and size without a visual quality score.
+
+## Test method
+
+Sargonas ran the same 12 jobs in each of three modes on a Minisforum MS-01 with a Core i5-12600H and Intel Iris Xe graphics. The GPU was passed through to an Ubuntu VM running Docker. The Transmute image used Debian 13, FFmpeg 7.1.6, Intel iHD 25.2.3 and libmfx-gen1.2 25.1.4.
+
+Each run went through the HTTP API. He checked FFmpeg’s video engine time in `/proc/<pid>/fdinfo` and inspected the output stream for the x264 encoder signature. The [full report](https://github.com/transmute-app/transmute/pull/413#testing) also covers 10-bit HEVC, odd dimensions and transparent input.
+
+These times include upload and media probing. The [NVIDIA benchmarks](/docs/nvidia-benchmarks/) used different clips and timed the converter alone. Compare each GPU with the CPU in its own test.

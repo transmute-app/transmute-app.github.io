@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { FaBook, FaChartSimple, FaCloud, FaLock, FaChevronDown, FaCode, FaDocker, FaFilm, FaGithub, FaLayerGroup, FaRightLeft, FaScaleBalanced, FaShareNodes } from 'react-icons/fa6'
+import { FaBook, FaChartSimple, FaCloud, FaLock, FaChevronDown, FaCode, FaDocker, FaFilm, FaGithub, FaMicrochip, FaLayerGroup, FaRightLeft, FaScaleBalanced, FaShareNodes } from 'react-icons/fa6'
 import guides from '../content/guides/metadata.json'
 
 const guideIcons: Record<string, typeof FaBook> = {
@@ -9,6 +9,7 @@ const guideIcons: Record<string, typeof FaBook> = {
   batch: FaLayerGroup,
   docker: FaDocker,
   gpu: FaFilm,
+  intel: FaMicrochip,
   benchmarks: FaChartSimple,
   cloudconvert: FaCloud,
   authentik: FaLock,

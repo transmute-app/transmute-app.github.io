@@ -1,0 +1,73 @@
+## Choose an Intel encoder
+
+Use a Linux **amd64** host with an Intel GPU that supports H.264 encoding and a Transmute image containing [Intel acceleration support](https://github.com/transmute-app/transmute/pull/413). The image includes the Intel media driver and oneVPL runtime. The host still needs a working GPU driver. If Docker runs in a VM, make the GPU available to that VM first.
+
+- **Quick Sync Video (QSV)** uses the default render device. Start with `qsv` on [supported Intel GPUs](https://github.com/intel/vpl-gpu-rt#how-to-use) from Tiger Lake onward.
+- **VA-API** lets you select a specific GPU. Try `vaapi` on older Intel systems, when QSV fails to initialize, or when your Intel GPU is the second device.
+
+Both modes use the CPU to decode the input and the GPU to encode H.264. The setting applies to the whole instance. Leave it at `none` to use the CPU.
+
+## Find the Intel GPU
+
+On the Docker host, list the render devices and their numeric group IDs. Each render device is a file that gives applications access to a GPU.
+
+```bash
+stat -c '%n  group=%g' /dev/dri/renderD*
+```
+
+If you see `/dev/dri/renderD128  group=993`, the examples below match your host. Otherwise, substitute your path and group ID. If there are several devices, use `ls -l /dev/dri/by-path/` to match the PCI address shown by `lspci` to a render device. If no render device appears, check the host driver or VM passthrough before continuing.
+
+## Enable Intel video encoding
+
+For a baseline, convert a one-minute MP4 to MKV at **Medium** with acceleration off. Save the time and file size so you can compare the same job after enabling the GPU.
+
+Merge these settings into the existing `transmute` service in your [Compose file](/guides/docker-file-converter/). Keep the image, ports and volumes. Add to any existing `environment` section and replace `993` with the group ID you found above.
+
+```yaml
+services:
+  transmute:
+    environment:
+      TRANSMUTE_FFMPEG_ACCEL: qsv
+    devices:
+      - /dev/dri:/dev/dri
+    group_add:
+      - "993"
+```
+
+For **VA-API**, keep `devices` and `group_add` and replace the encoder setting with the following entries under `environment`. The device defaults to `/dev/dri/renderD128`. If your Intel GPU is `renderD129`, change the path and use that device’s group ID. QSV ignores this setting.
+
+```yaml
+      TRANSMUTE_FFMPEG_ACCEL: vaapi
+      TRANSMUTE_FFMPEG_VAAPI_DEVICE: /dev/dri/renderD128
+```
+
+Check the configuration, apply it and confirm that the device appears inside the container.
+
+```bash
+docker compose config --quiet
+docker compose up -d transmute
+docker compose exec transmute ls -ln /dev/dri
+```
+
+## Verify GPU activity
+
+Run [`intel_gpu_top`](https://manpages.debian.org/trixie/intel-gpu-tools/intel_gpu_top.1.en.html) on the host while you repeat the same conversion. On Debian and Ubuntu, the utility comes with `intel-gpu-tools`.
+
+```bash
+sudo intel_gpu_top
+```
+
+Watch for activity on the **Video** engine while FFmpeg runs. Short jobs can finish between samples. Compare the elapsed time and file size with your baseline, then play both files. To check compression too, run **Compress** on the original MP4 at **Balanced**.
+
+| Mode | Formats that use Intel H.264 encoding |
+| --- | --- |
+| Convert | 3G2, 3GP, AVI, F4V, FLV, M2TS, M4V, MKV, MOV, MP4, MTS, TS |
+| Compress | 3GP, AVI, F4V, M4V, MKV, MOV, MP4, TS |
+
+Other formats, including WebM, still use software encoding. Hardware encoding can produce larger files at the same preset. In **Compress**, Transmute keeps the original if the result would be as large or larger. See the [Intel benchmark results](/docs/intel-benchmarks/) for examples.
+
+## Troubleshoot a failed job
+
+- **Missing device or permission denied.** Compare the container listing with the host path and numeric group ID. Run `docker compose exec transmute id` to check the container’s groups.
+- **QSV fails to start.** Try VA-API with the Intel render device selected explicitly. Run `docker compose up -d transmute` after changing the [acceleration settings](/docs/environment-variables/#hardware-acceleration).
+- **Return to CPU encoding.** A failed hardware encode can fail the job. Set `TRANSMUTE_FFMPEG_ACCEL` to `none`, remove the Intel device and group entries, run `docker compose up -d transmute` and retry the job.
