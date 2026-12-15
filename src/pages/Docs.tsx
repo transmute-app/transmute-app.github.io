@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useParams, Link, useLocation, useNavigate } from 'react-router-dom'
 import { useSEO } from '../hooks/useSEO'
 import { DOCS_METADATA } from '../seo.ts'
@@ -9,6 +9,14 @@ import Breadcrumbs from '../components/Breadcrumbs'
 import NotFound from './NotFound'
 import { docGroups, orderedDocs, docLabels, docOutline } from '../content/docs/navigation'
 import { FaArrowLeft, FaArrowRight, FaChevronDown, FaGithub } from 'react-icons/fa6'
+import { LuBookOpen, LuBraces, LuList, LuRocket, LuServer, LuWorkflow } from 'react-icons/lu'
+
+const groupIcons: Record<string, typeof LuBookOpen> = {
+  start: LuRocket,
+  use: LuWorkflow,
+  host: LuServer,
+  build: LuBraces,
+}
 
 function forceScrollTop() {
   window.scrollTo(0, 0)
@@ -51,7 +59,12 @@ function getSectionNodes(root: HTMLElement, sectionId: string) {
   return nodes.length > 0 ? nodes : [root]
 }
 
-function findAndHighlight(nodes: Node[], lowerMatch: string, matchLength: number, filter: 'prose' | 'code' | 'heading') {
+function findAndHighlight(
+  nodes: Node[],
+  lowerMatch: string,
+  matchLength: number,
+  filter: 'prose' | 'code' | 'heading',
+) {
   for (const node of nodes) {
     const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT, {
       acceptNode(textNode) {
@@ -109,9 +122,42 @@ function findAndHighlight(nodes: Node[], lowerMatch: string, matchLength: number
 
 function highlightFirstMatch(nodes: Node[], matchText: string) {
   const lowerMatch = matchText.toLowerCase()
-  return findAndHighlight(nodes, lowerMatch, matchText.length, 'prose')
-    ?? findAndHighlight(nodes, lowerMatch, matchText.length, 'code')
-    ?? findAndHighlight(nodes, lowerMatch, matchText.length, 'heading')
+  return (
+    findAndHighlight(nodes, lowerMatch, matchText.length, 'prose') ??
+    findAndHighlight(nodes, lowerMatch, matchText.length, 'code') ??
+    findAndHighlight(nodes, lowerMatch, matchText.length, 'heading')
+  )
+}
+
+function PageOutline({ outline }: { outline: ReturnType<typeof docOutline> }) {
+  const [current, setCurrent] = useState('')
+  useEffect(() => {
+    const headings = outline.map(({ id }) => document.getElementById(id)).reverse()
+    function updateCurrent() {
+      const active = headings.find((heading) => heading && heading.getBoundingClientRect().top <= 130)
+      setCurrent(active?.id ?? '')
+    }
+    updateCurrent()
+    window.addEventListener('scroll', updateCurrent, { passive: true })
+    window.addEventListener('resize', updateCurrent)
+    return () => {
+      window.removeEventListener('scroll', updateCurrent)
+      window.removeEventListener('resize', updateCurrent)
+    }
+  }, [outline])
+  return (
+    <nav aria-label="On this page">
+      {outline.map((heading) => (
+        <Link
+          key={heading.id}
+          aria-current={current === heading.id ? 'location' : undefined}
+          to={{ hash: `#${heading.id}`, search: '' }}
+        >
+          {heading.title}
+        </Link>
+      ))}
+    </nav>
+  )
 }
 
 export default function Docs() {
@@ -151,6 +197,7 @@ export default function Docs() {
     }
 
     clearSearchHighlights(contentRoot)
+    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
 
     const params = new URLSearchParams(location.search)
     const matchText = params.get('match')?.trim()
@@ -161,7 +208,7 @@ export default function Docs() {
         let secondFrame = 0
         firstFrame = requestAnimationFrame(() => {
           secondFrame = requestAnimationFrame(() => {
-            document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            document.getElementById(sectionId)?.scrollIntoView({ behavior, block: 'start' })
           })
         })
         return () => {
@@ -180,12 +227,12 @@ export default function Docs() {
       const mark = highlightFirstMatch(sectionNodes, matchText)
 
       if (mark) {
-        mark.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        mark.scrollIntoView({ behavior, block: 'center' })
         return
       }
 
       if (sectionId) {
-        document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        document.getElementById(sectionId)?.scrollIntoView({ behavior, block: 'start' })
       }
     }
 
@@ -200,34 +247,165 @@ export default function Docs() {
     }
   }, [DocContent, location.hash, location.search])
 
+  const chapters = useRef<HTMLDetailsElement>(null)
+  useEffect(() => {
+    function closeOutside(event: Event) {
+      const menu = chapters.current
+      if (menu?.open && event.target instanceof Node && !menu.contains(event.target)) menu.open = false
+    }
+    document.addEventListener('pointerdown', closeOutside)
+    document.addEventListener('focusin', closeOutside)
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside)
+      document.removeEventListener('focusin', closeOutside)
+    }
+  }, [])
+
+  const sidebar = useRef<HTMLElement>(null)
+  const outline = useMemo(() => (activeDoc ? docOutline(activeDoc.content) : []), [activeDoc])
+  useLayoutEffect(() => {
+    const container = sidebar.current
+    const active = container?.querySelector('[aria-current="page"]')
+    if (!container || !active) return
+    const area = container.getBoundingClientRect()
+    const link = active.getBoundingClientRect()
+    if (link.bottom > area.bottom || link.top < area.top) {
+      container.scrollTop += link.top - area.top - area.height / 2
+    }
+  }, [slug])
+
   if (!activeDoc) return <NotFound />
 
-  const group = docGroups.find((item) => item.slugs.includes(slug ?? ''))
-  const outline = activeDoc ? docOutline(activeDoc.content) : []
   const index = orderedDocs.findIndex((doc) => doc.slug === slug)
   const previous = orderedDocs[index - 1]
   const next = orderedDocs[index + 1]
-  const navigation = <nav aria-label="Documentation chapters">{docGroups.map((item) => <div className="docs-nav-group" key={item.id}><p>{item.title}</p>{item.entries.map((doc) => <Link key={doc.slug} to={`/docs/${doc.slug}/`} aria-current={slug === doc.slug ? 'page' : undefined}>{docLabels[doc.slug] ?? doc.meta.title}</Link>)}</div>)}</nav>
-  const toc = <nav aria-label="On this page">{outline.map((heading) => <Link key={heading.id} to={{ hash: `#${heading.id}`, search: '' }}>{heading.title}</Link>)}</nav>
+  const navigation = (
+    <nav aria-label="Documentation chapters">
+      {docGroups.map((item) => {
+        const Icon = groupIcons[item.id] ?? LuBookOpen
+        return (
+          <div className="docs-nav-group" key={item.id}>
+            <p>
+              <Icon aria-hidden="true" />
+              {item.title}
+            </p>
+            {item.entries.map((doc) => (
+              <Link key={doc.slug} to={`/docs/${doc.slug}/`} aria-current={slug === doc.slug ? 'page' : undefined}>
+                {docLabels[doc.slug] ?? doc.meta.title}
+              </Link>
+            ))}
+          </div>
+        )
+      })}
+    </nav>
+  )
+  const toc = (
+    <nav aria-label="On this page">
+      {outline.map((heading) => (
+        <Link key={heading.id} to={{ hash: `#${heading.id}`, search: '' }}>
+          {heading.title}
+        </Link>
+      ))}
+    </nav>
+  )
 
-  return <div className="docs-page"><div className="site-container docs-shell">
-    <div className="docs-toolbar"><Breadcrumbs items={[{ label: 'Home', path: '/' }, { label: 'Docs', path: '/docs/' }, { label: activeDoc.meta.title, path: `/docs/${slug}/` }]} /><DocSearch /></div>
-    <>
-      <details className="docs-mobile-nav" key={slug}><summary>Browse documentation <FaChevronDown aria-hidden="true" /></summary>{navigation}</details>
-      <div className="docs-reader">
-        <aside className="docs-sidebar">{navigation}</aside>
-        <article className="docs-article" data-doc={slug}>
-          <header className="docs-article-header" id="docs-top"><span className="docs-kicker">{group?.title}</span><h1>{activeDoc.meta.title}</h1><p>{activeDoc.meta.description}</p></header>
-          {outline.length > 0 && <details className="docs-inline-toc"><summary>On this page <FaChevronDown aria-hidden="true" /></summary>{toc}</details>}
-          <div className="doc-prose" ref={contentRef}><DocsProvider>{DocContent && <DocContent />}</DocsProvider></div>
-          <div className="docs-article-footer"><a href={`https://github.com/transmute-app/transmute-app.github.io/blob/main/src/content/docs/${slug}.mdx`} target="_blank" rel="noopener noreferrer"><FaGithub aria-hidden="true" /> Edit this page on GitHub <FaArrowRight aria-hidden="true" /></a></div>
-          <nav className="docs-pagination" aria-label="Previous and next chapters">
-            {previous ? <Link to={`/docs/${previous.slug}/`}><span><FaArrowLeft aria-hidden="true" /> Previous</span><strong>{docLabels[previous.slug] ?? previous.meta.title}</strong></Link> : <span />}
-            {next && <Link to={`/docs/${next.slug}/`}><span>Next <FaArrowRight aria-hidden="true" /></span><strong>{docLabels[next.slug] ?? next.meta.title}</strong></Link>}
-          </nav>
-        </article>
-        {outline.length > 0 && <aside className="docs-toc"><p>On this page</p>{toc}<Link className="docs-back-top" to={{ hash: '#docs-top', search: '' }}>Back to top ↑</Link></aside>}
+  return (
+    <div className="docs-page">
+      <div className="site-container docs-shell">
+        <div className="docs-reader">
+          <div className="docs-tools">
+            <DocSearch />
+            <details
+              ref={chapters}
+              className="docs-mobile-nav"
+              key={slug}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') {
+                  event.currentTarget.open = false
+                  event.currentTarget.querySelector('summary')?.focus()
+                }
+              }}
+              onClick={(event) => {
+                if ((event.target as Element).closest('a')) event.currentTarget.open = false
+              }}
+            >
+              <summary>
+                <LuBookOpen aria-hidden="true" />
+                Chapters <FaChevronDown aria-hidden="true" />
+              </summary>
+              {navigation}
+            </details>
+            <aside ref={sidebar} className="docs-sidebar" aria-label="Documentation navigation">
+              {navigation}
+            </aside>
+          </div>
+          <article className="docs-article" data-doc={slug}>
+            <header className="docs-article-header" id="docs-top">
+              <Breadcrumbs
+                items={[
+                  { label: 'Home', path: '/' },
+                  { label: 'Docs', path: '/docs/' },
+                  { label: activeDoc.meta.title, path: `/docs/${slug}/` },
+                ]}
+              />
+              <h1>{activeDoc.meta.title}</h1>
+              <p>{activeDoc.meta.description}</p>
+            </header>
+            {outline.length > 0 && (
+              <details className="docs-inline-toc">
+                <summary>
+                  On this page <FaChevronDown aria-hidden="true" />
+                </summary>
+                {toc}
+              </details>
+            )}
+            <div className="doc-prose" ref={contentRef}>
+              <DocsProvider>{DocContent && <DocContent />}</DocsProvider>
+            </div>
+            <div className="docs-article-footer">
+              <a
+                href={`https://github.com/transmute-app/transmute-app.github.io/blob/main/src/content/docs/${slug}.mdx`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <FaGithub aria-hidden="true" /> Edit this page on GitHub <FaArrowRight aria-hidden="true" />
+              </a>
+            </div>
+            <nav className="docs-pagination" aria-label="Previous and next chapters">
+              {previous ? (
+                <Link to={`/docs/${previous.slug}/`}>
+                  <span>
+                    <FaArrowLeft aria-hidden="true" /> Previous
+                  </span>
+                  <strong>{docLabels[previous.slug] ?? previous.meta.title}</strong>
+                </Link>
+              ) : (
+                <span />
+              )}
+              {next && (
+                <Link to={`/docs/${next.slug}/`}>
+                  <span>
+                    Next <FaArrowRight aria-hidden="true" />
+                  </span>
+                  <strong>{docLabels[next.slug] ?? next.meta.title}</strong>
+                </Link>
+              )}
+            </nav>
+          </article>
+          {outline.length > 0 && (
+            <aside className="docs-toc" aria-label="Section navigation">
+              <p>
+                <LuList aria-hidden="true" />
+                On this page
+              </p>
+              <PageOutline outline={outline} />
+              <Link className="docs-back-top" to={{ hash: '#docs-top', search: '' }}>
+                Back to top ↑
+              </Link>
+            </aside>
+          )}
+        </div>
       </div>
-    </>
-  </div></div>
+    </div>
+  )
 }

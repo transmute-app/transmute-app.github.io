@@ -119,6 +119,8 @@ async function getRouteMetadata() {
 function staticRouteHtmlPlugin(): Plugin {
   return {
     name: 'static-route-html',
+    // Dev servers also run closeBundle on shutdown. Only a build has a fresh HTML shell.
+    apply: 'build',
     async closeBundle() {
       const rootDir = process.cwd()
       const distDir = path.resolve(rootDir, 'dist')

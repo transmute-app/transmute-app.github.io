@@ -55,7 +55,7 @@ function Anchor({ href, children, ...props }: ComponentPropsWithoutRef<'a'>) {
 }
 
 function Table({ children, ...props }: ComponentPropsWithoutRef<'table'>) {
-  return <div className="doc-table" tabIndex={0} role="region" aria-label="Reference table, scroll horizontally for more columns"><table {...props}>{children}</table></div>
+  return <div className="doc-table" tabIndex={0} role="group" aria-label="Reference table, scroll horizontally for more columns"><table {...props}>{children}</table></div>
 }
 
 function DocImage({ alt, ...props }: ComponentPropsWithoutRef<'img'>) {

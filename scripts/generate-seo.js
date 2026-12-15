@@ -124,7 +124,7 @@ function parseDocSections(doc) {
 
 const INTRO = `# Transmute
 
-> Transmute is a free, open-source, self-hosted file converter and compressor. Convert and compress images, video, audio, data, documents, 3D models, and more on your own hardware with Docker. No conversion credits or watermarks; file handling and resource limits are controlled by your deployment.
+> Transmute is a self-hosted file converter and compressor. It is free and open source under the MIT License. Convert and compress images, video, audio, data, documents, 3D models, and more on your own hardware with Docker. No conversion credits or watermarks; file handling and resource limits are controlled by your deployment.
 
 Transmute is a self-hosted alternative to cloud-based file converters like CloudConvert, FreeConvert, and Convertio. It runs entirely on your own hardware via Docker, keeping file processing on your instance. It supports converting between hundreds of formats across images (PNG, JPG, WebP, SVG, BMP, HEIC), video (MKV, MP4, MOV, AVI, WebM), audio (MP3, WAV, FLAC, AAC, OGG), documents (PDF, DOCX, TXT, Markdown, HTML), data (CSV, JSON, YAML, Parquet), 3D models (STL, OBJ, PLY, GLB, 3MF, DXF), diagrams (draw.io), fonts, subtitles, and more. It also compresses images, PDFs, audio, video, and GIFs to reduce file size while keeping the same format, with simple compression levels to balance quality and size. It has a clean web UI, a full REST API, built-in authentication with per-user data isolation, and eight built-in themes.
 

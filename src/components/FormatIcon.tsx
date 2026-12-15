@@ -1,8 +1,40 @@
-import { FaImage, FaFilm, FaMusic, FaFileLines, FaBookOpen, FaDatabase, FaCube, FaFileZipper, FaFont, FaEnvelope, FaClosedCaptioning, FaFile } from 'react-icons/fa6'
+import {
+  LuArchive,
+  LuImage,
+  LuFilm,
+  LuMusic,
+  LuFileText,
+  LuBookOpen,
+  LuDatabase,
+  LuBox,
+  LuFileArchive,
+  LuType,
+  LuMail,
+  LuCaptions,
+  LuFile,
+  LuPaperclip,
+  LuText,
+} from 'react-icons/lu'
 
-const icons = { Image: FaImage, Video: FaFilm, Audio: FaMusic, Document: FaFileLines, Ebook: FaBookOpen, Comic: FaBookOpen, Data: FaDatabase, Model: FaCube, Archive: FaFileZipper, Font: FaFont, Email: FaEnvelope, Subtitle: FaClosedCaptioning, Other: FaFile }
+const icons: Record<string, typeof LuFile> = {
+  Image: LuImage,
+  Video: LuFilm,
+  Audio: LuMusic,
+  Document: LuFileText,
+  Ebook: LuBookOpen,
+  Comic: LuBookOpen,
+  Data: LuDatabase,
+  Model: LuBox,
+  Archive: LuFileArchive,
+  Font: LuType,
+  Email: LuMail,
+  Subtitle: LuCaptions,
+}
 
-export default function FormatIcon({ category }: { category: string }) {
-  const Icon = icons[category as keyof typeof icons] ?? FaFile
+// A folded sheet already supplies the file outline.
+const paperIcons: typeof icons = { ...icons, Document: LuText, Archive: LuArchive, Other: LuPaperclip }
+
+export default function FormatIcon({ category, onPaper }: { category: string; onPaper?: boolean }) {
+  const Icon = (onPaper ? paperIcons : icons)[category] ?? LuFile
   return <Icon aria-hidden="true" />
 }

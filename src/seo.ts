@@ -11,9 +11,9 @@ export const SITE_URL = 'https://transmute.sh'
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/screenshots/workspace.png`
 
 export const HOME_METADATA: RouteMetadata = {
-  title: 'Open-Source, Self-Hosted File Converter',
+  title: 'Self-Hosted File Converter (Open Source)',
   description:
-    'Convert and compress files on your own server. Transmute is free, open-source software with Docker deployment, a web UI, a REST API and no watermarks.',
+    'Transmute is a free, open-source file converter you can self-host with Docker. Convert and compress files in the web UI or via the REST API. No watermarks.',
   path: '/',
 }
 
