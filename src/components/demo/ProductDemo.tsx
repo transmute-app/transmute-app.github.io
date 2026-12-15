@@ -163,7 +163,7 @@ function Workspace() {
   }
 
   function update(file: Sample, patch: Partial<Choice>) {
-    setChoices({ ...choices, [file.name]: { ...choices[file.name], ...patch } })
+    setChoices((current) => ({ ...current, [file.name]: { ...current[file.name], ...patch } }))
   }
 
   function settings() {

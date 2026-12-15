@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { FaDocker } from 'react-icons/fa6'
 import { LuArrowRight, LuLayers, LuSearch, LuX } from 'react-icons/lu'
 import { useSEO } from '../hooks/useSEO'
+import { useHydratedField } from '../hooks/useHydratedField'
 import { CONVERSIONS_METADATA } from '../seo'
 import { formatCatalog, formatCategories, previewFormats, conversionHref } from '../lib/formatCatalog'
 import { searchFormats } from '../lib/formatSearch'
@@ -32,6 +33,9 @@ export default function Conversions() {
   const [search, setSearch] = useState(visit?.search ?? '')
   const [category, setCategory] = useState(visit?.category ?? 'All')
   const [searchBy, setSearchBy] = useState(visit?.searchBy ?? 'format')
+  const searchField = useHydratedField<HTMLInputElement>(search, (field) => setSearch(field.value))
+  const categoryField = useHydratedField<HTMLSelectElement>(category, (field) => setCategory(field.value))
+  const searchByField = useHydratedField<HTMLSelectElement>(searchBy, (field) => setSearchBy(field.value))
   const browser = useRef<HTMLDivElement>(null)
 
   useLayoutEffect(() => {
@@ -113,6 +117,7 @@ export default function Conversions() {
           <aside className="formats-categories" aria-label="Filter by file category">
             <h2 id="category-label">Browse by type</h2>
             <select
+              ref={categoryField}
               aria-labelledby="category-label"
               value={category}
               onChange={(event) => setCategory(event.target.value)}
@@ -153,6 +158,7 @@ export default function Conversions() {
                   Search supported formats
                 </label>
                 <input
+                  ref={searchField}
                   id="format-search"
                   type="search"
                   aria-description="Search for a format or a conversion such as PNG to WebP."
@@ -172,6 +178,7 @@ export default function Conversions() {
                   Search by
                 </label>
                 <select
+                  ref={searchByField}
                   id="format-search-by"
                   value={searchBy}
                   onChange={(event) => {

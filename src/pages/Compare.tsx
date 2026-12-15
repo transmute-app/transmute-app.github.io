@@ -8,6 +8,7 @@ import ComparisonCards from '../components/ComparisonCards'
 import Breadcrumbs from '../components/Breadcrumbs'
 import PageHeading from '../components/PageHeading'
 import { useSEO } from '../hooks/useSEO'
+import { useHydratedField } from '../hooks/useHydratedField'
 import NotFound from './NotFound'
 import { COMPARE_METADATA } from '../seo'
 import '../components/comparisons.css'
@@ -258,6 +259,8 @@ function ProductShowcase() {
 function ComparisonTable({ entry }: { entry: (typeof comparisons)[number] }) {
   const navigate = useNavigate()
   const { hash } = useLocation()
+  const switchComparison = (field: HTMLSelectElement) => navigate(`/compare/${field.value}/#side-by-side`)
+  const switcher = useHydratedField(entry.slug, switchComparison)
   useEffect(() => {
     if (hash === '#side-by-side') {
       document.getElementById('side-by-side')?.scrollIntoView({ block: 'start' })
@@ -270,7 +273,7 @@ function ComparisonTable({ entry }: { entry: (typeof comparisons)[number] }) {
         <h2 id="comparison-heading">Transmute vs {entry.name}</h2>
         <label className="comparison-switch">
           Compare with
-          <select value={entry.slug} onChange={(event) => navigate(`/compare/${event.target.value}/#side-by-side`)}>
+          <select ref={switcher} value={entry.slug} onChange={(event) => switchComparison(event.currentTarget)}>
             {comparisons.map((item) => (
               <option key={item.slug} value={item.slug}>
                 {item.name}

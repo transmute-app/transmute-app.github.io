@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { FaCheckCircle, FaChevronDown, FaDownload, FaEye, FaSort, FaSortDown, FaSortUp, FaTrash } from 'react-icons/fa'
 import { FaHourglassHalf, FaSpinner } from 'react-icons/fa6'
+import { useHydratedField } from '../../hooks/useHydratedField'
 import { filename, fileSize, levels, qualities, type Choice, type Job, type Mode, type Sample } from './samples'
 
 interface SelectProps<T extends string> {
@@ -11,9 +12,11 @@ interface SelectProps<T extends string> {
 }
 
 export function DemoSelect<T extends string>({ label, value, options, change }: SelectProps<T>) {
+  const apply = (field: HTMLSelectElement) => change(options[field.selectedIndex])
+  const ref = useHydratedField(value, apply)
   return (
     <label className="demo-select">
-      <select aria-label={label} value={value} onChange={(event) => change(options[event.currentTarget.selectedIndex])}>
+      <select ref={ref} aria-label={label} value={value} onChange={(event) => apply(event.currentTarget)}>
         {options.map((option) => (
           <option key={option} value={option}>
             {option.toUpperCase()}

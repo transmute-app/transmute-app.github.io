@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useHydratedField } from '../hooks/useHydratedField'
 
 const results = [
   ['Transmute · Low', 9588432],
@@ -9,13 +10,14 @@ const results = [
 
 export default function UploadLimitChart() {
   const [limit, setLimit] = useState(10)
+  const slider = useHydratedField<HTMLInputElement>(String(limit), (field) => setLimit(field.valueAsNumber))
   const count = results.filter(([, bytes]) => bytes <= limit * 1e6).length
   return (
     <figure className="upload-limit rounded-2xl border border-white/10 bg-[#101a2c] p-4 sm:p-6">
       <label htmlFor="upload-limit" className="flex justify-between font-semibold text-white">
         Upload limit <span className="tabular-nums">{limit} MB</span>
       </label>
-      <input id="upload-limit" type="range" min="5" max="20" step="0.5" value={limit}
+      <input ref={slider} id="upload-limit" type="range" min="5" max="20" step="0.5" value={limit}
         aria-valuetext={limit + ' MB'} className="my-4 block w-full cursor-pointer accent-[#fb8279]"
         onChange={event => setLimit(event.target.valueAsNumber)} />
       <div aria-live="polite" aria-atomic="true">

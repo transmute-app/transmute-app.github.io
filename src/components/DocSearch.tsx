@@ -1,5 +1,6 @@
 import { useDeferredValue, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useHydratedField } from '../hooks/useHydratedField'
 import { highlightQuery, searchDocs, type DocsSearchEntry, type LocalSearchResult } from '../lib/docsSearch'
 
 const subscribe = () => () => {}
@@ -17,7 +18,10 @@ export default function DocSearch() {
   const [activeIndex, setActiveIndex] = useState(0)
   const [searchIndex, setSearchIndex] = useState<DocsSearchEntry[]>([])
   const containerRef = useRef<HTMLDivElement>(null)
-  const input = useRef<HTMLInputElement>(null)
+  const input = useHydratedField<HTMLInputElement>(query, (field) => {
+    setQuery(field.value)
+    setOpen(document.activeElement === field && Boolean(field.value.trim()))
+  })
   const navigate = useNavigate()
   const deferredQuery = useDeferredValue(query)
   const results = deferredQuery.trim() ? searchDocs(searchIndex, deferredQuery) : []
@@ -72,7 +76,7 @@ export default function DocSearch() {
       document.removeEventListener('keydown', focusSearch)
       document.removeEventListener('mousedown', handleClickOutside)
     }
-  }, [])
+  }, [input])
 
   useEffect(() => {
     if (open) document.getElementById(`${listId}-${selectedIndex}`)?.scrollIntoView({ block: 'nearest' })
