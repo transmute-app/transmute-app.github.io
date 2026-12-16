@@ -344,7 +344,7 @@ export default function Docs() {
               <Breadcrumbs
                 items={[
                   { label: 'Home', path: '/' },
-                  { label: 'Docs', path: '/docs/' },
+                  ...(slug === 'getting-started' ? [] : [{ label: 'Docs', path: '/docs/getting-started/' }]),
                   { label: activeDoc.meta.title, path: `/docs/${slug}/` },
                 ]}
               />
