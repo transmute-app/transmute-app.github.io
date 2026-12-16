@@ -11,6 +11,7 @@ import { useSEO } from '../hooks/useSEO'
 import { useHydratedField } from '../hooks/useHydratedField'
 import NotFound from './NotFound'
 import { COMPARE_METADATA } from '../seo'
+import { DockerInstallLink, PikaPodsLink } from '../components/InstallLinks'
 import '../components/comparisons.css'
 
 function WorkspaceIllustration() {
@@ -132,11 +133,11 @@ function InfrastructureIllustration() {
 
 function InstallButton({ label = 'Install Transmute' }: { label?: string }) {
   return (
-    <Link to="/docs/getting-started/" className="primary">
+    <DockerInstallLink className="primary">
       <FaDocker aria-hidden="true" />
       {label}
       <LuArrowRight aria-hidden="true" />
-    </Link>
+    </DockerInstallLink>
   )
 }
 
@@ -149,9 +150,9 @@ function ClosingCTA() {
       </div>
       <div className="comparison-closing-actions">
         <InstallButton label="Install with Docker" />
-        <a href="https://www.pikapods.com/pods?run=transmute" className="comparison-text-link">
+        <PikaPodsLink className="comparison-text-link">
           Prefer managed hosting? Try PikaPods <LuArrowRight aria-hidden="true" />
-        </a>
+        </PikaPodsLink>
         <small>Free, open-source software. You choose the hosting.</small>
       </div>
     </section>

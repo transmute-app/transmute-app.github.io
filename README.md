@@ -119,4 +119,17 @@ Deployment refreshes the build workspace without committing to this repository. 
 
 Format-specific editorial content lives in `src/content/formatGuides.ts`. Comparison pages live in `src/content/comparisons/*.mdx` and are discovered automatically for routes, metadata and the sitemap. Check vendor facts and update the review date when editing comparisons.
 
-Install-guide and PikaPods link clicks emit the GA4 `install_click` intent event. No file data, filenames or query strings are included. GA4 key-event configuration is separate from the website; see the [search growth review](docs/seo-review-2026-12-10.md) for baseline evidence and follow-up measurement.
+### GA4 action tracking
+
+| Event | Trigger | `method` |
+| --- | --- | --- |
+| `install_click` | A dedicated Docker installation or setup link | `docker` |
+| `docker_commands_copied` | A successful copy of Docker setup commands | `docker` |
+| `pikapods_click` | A managed hosting referral | `pikapods` |
+| `demo_completed` | The last job in a visitor-started sample batch finishes | `convert` or `compress` |
+
+Use `DockerInstallLink` and `PikaPodsLink` for these actions. Keep ordinary navigation such as Docs and Get started on plain links. Wrap initial setup command blocks in `<DockerInstall>` in MDX. Leave diagnostics and update commands unmarked.
+
+Events include the originating pathname in `source_path`. Custom parameters exclude query strings, fragments, copied text and file details. A click or copy indicates interest, and a completed demo uses sample data. None confirms installation.
+
+The earlier `install_click` definition included general documentation visits and PikaPods referrals. Account for that change when comparing historical counts. GA4 key-event configuration is separate from the website. See the [search growth review](docs/seo-review-2026-12-10.md) for baseline data.

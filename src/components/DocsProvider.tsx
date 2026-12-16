@@ -4,6 +4,7 @@ import { MDXProvider } from '@mdx-js/react'
 import { FaCheck, FaCopy, FaLink } from 'react-icons/fa6'
 import UploadLimitChart from './UploadLimitChart'
 import { PresetChart, OutputChart } from './VideoBenchmarks'
+import { copyDockerCommands } from '../lib/analytics'
 import { slugifyHeading } from '../lib/docsText'
 
 function extractText(node: ReactNode): string {
@@ -15,13 +16,22 @@ function extractText(node: ReactNode): string {
   return ''
 }
 
+// Mark only initial setup snippets in MDX. Updates and troubleshooting also use Docker.
+const DockerInstallContext = React.createContext(false)
+
+function DockerInstall({ children }: { children: ReactNode }) {
+  return <DockerInstallContext.Provider value={true}>{children}</DockerInstallContext.Provider>
+}
+
 function CopyButton({ text }: { text: string }) {
+  const isInstall = React.useContext(DockerInstallContext)
   const [status, setStatus] = useState('Copy')
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   useEffect(() => () => clearTimeout(timer.current), [])
   async function copy() {
     try {
-      await navigator.clipboard.writeText(text)
+      if (isInstall) await copyDockerCommands(text)
+      else await navigator.clipboard.writeText(text)
       setStatus('Copied')
     } catch {
       setStatus('Select to copy')
@@ -63,7 +73,7 @@ function DocImage({ alt, ...props }: ComponentPropsWithoutRef<'img'>) {
 }
 
 const mdxComponents = {
-  PresetChart, OutputChart, UploadLimitChart,
+  DockerInstall, PresetChart, OutputChart, UploadLimitChart,
   pre: Pre, a: Anchor, table: Table, img: DocImage,
   h1: createHeading('h1'), h2: createHeading('h2'), h3: createHeading('h3'),
   h4: createHeading('h4'), h5: createHeading('h5'), h6: createHeading('h6'),

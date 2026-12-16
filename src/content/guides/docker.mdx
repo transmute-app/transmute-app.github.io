@@ -4,6 +4,8 @@ Transmute is an [open-source file converter](/) you can self-host in one contain
 
 Install [Docker with Compose](https://docs.docker.com/get-docker/) and open a terminal in an empty directory on the computer you’ll use for the first sign-in. This minimal setup binds port 3313 to that computer’s loopback address. It keeps uploads, results and account data in a named volume.
 
+<DockerInstall>
+
 ```bash
 cat > compose.yaml <<'YAML'
 services:
@@ -20,6 +22,8 @@ YAML
 docker compose up -d
 docker compose ps
 ```
+
+</DockerInstall>
 
 For a server deployment, see the [project Compose file and setup guide](/docs/getting-started/). It includes a health check and optional GPU settings. Use a [reverse proxy with HTTPS](/docs/reverse-proxy/) for remote access.
 

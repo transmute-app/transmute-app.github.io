@@ -32,6 +32,8 @@ import { HOME_METADATA } from '../seo'
 import catalogStats from '../data/catalogStats.json'
 import ProductDemo from '../components/demo/ProductDemo'
 import FormatIllustration from '../components/FormatIllustration'
+import { DockerInstallLink, PikaPodsLink } from '../components/InstallLinks'
+import { copyDockerCommands } from '../lib/analytics'
 import '../components/home.css'
 
 const previews = [
@@ -96,11 +98,11 @@ const installCommand =
 
 function InstallLink({ label = 'Install with Docker' }: { label?: string }) {
   return (
-    <Link to="/docs/getting-started/" className="primary">
+    <DockerInstallLink className="primary">
       <FaDocker aria-hidden="true" />
       {label}
       <LuArrowRight aria-hidden="true" />
-    </Link>
+    </DockerInstallLink>
   )
 }
 
@@ -110,7 +112,7 @@ function CopyInstall() {
   useEffect(() => () => clearTimeout(timer.current), [])
   async function copy() {
     try {
-      await navigator.clipboard.writeText(installCommand)
+      await copyDockerCommands(installCommand)
       setStatus('Copied')
     } catch {
       setStatus('Select the commands to copy')
@@ -203,15 +205,14 @@ export default function Home() {
               </p>
               <div className="home-actions">
                 <InstallLink />
-                <a
+                <PikaPodsLink
                   className="secondary"
                   aria-label="Host on PikaPods — Managed hosting"
-                  href="https://www.pikapods.com/pods?run=transmute"
                 >
                   <LuCloud aria-hidden="true" />
                   Host on PikaPods
                   <LuArrowUpRight aria-hidden="true" />
-                </a>
+                </PikaPodsLink>
               </div>
             </div>
             <ConversionArt />
@@ -474,9 +475,9 @@ export default function Home() {
           </p>
           <div className="home-install-actions">
             <InstallLink label="Full installation guide" />
-            <a href="https://www.pikapods.com/pods?run=transmute" className="home-text-link">
+            <PikaPodsLink className="home-text-link">
               Prefer managed hosting? Use PikaPods <LuArrowRight aria-hidden="true" />
-            </a>
+            </PikaPodsLink>
           </div>
         </section>
 

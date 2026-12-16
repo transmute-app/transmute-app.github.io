@@ -23,10 +23,14 @@ volumes:
   transmute_data:
 ```
 
+<DockerInstall>
+
 ```bash
 docker compose up -d
 curl -fsS http://127.0.0.1:3313/api/health/ready
 ```
+
+</DockerInstall>
 
 Give the container a moment to start if the first check fails. When the response says `ready`, open [the workspace](http://127.0.0.1:3313) on that machine and create the first administrator. Drop in a PNG, choose **WebP → Medium** and click **Convert**. Download it and check transparent edges and small text where the image will appear.
 
