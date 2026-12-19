@@ -12,6 +12,7 @@ import FormatIcon from '../components/FormatIcon'
 import Breadcrumbs from '../components/Breadcrumbs'
 import PageHeading from '../components/PageHeading'
 import InstallCTA from '../components/InstallCTA'
+import { DockerInstallLink } from '../components/InstallLinks'
 import '../components/conversions.css'
 
 const categories = ['All', ...formatCategories].map((name) => ({
@@ -108,9 +109,9 @@ export default function Conversions() {
               <strong>{catalogStats.conversions.toLocaleString('en-US')}</strong>
               <span>conversion paths</span>
             </div>
-            <Link to="/docs/getting-started/" className="formats-text-link">
+            <DockerInstallLink className="formats-text-link">
               <FaDocker aria-hidden="true" /> Set up your converter <LuArrowRight aria-hidden="true" />
-            </Link>
+            </DockerInstallLink>
           </div>
         </section>
         <div className="formats-browser" ref={browser}>

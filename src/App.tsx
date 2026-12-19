@@ -3,7 +3,6 @@ import { lazy, Suspense, useEffect, type ComponentType } from 'react'
 import guides from './content/guides/metadata.json'
 import Layout from './components/Layout'
 import Home from './pages/Home'
-import AnalyticsEvents from './components/AnalyticsEvents'
 
 const Guide = lazy(() => import('./pages/Guide'))
 const Compare = lazy(() => import('./pages/Compare'))
@@ -59,7 +58,6 @@ function App({ pages = lazyPages }: { pages?: AppPages }) {
   const { Docs, Conversions, FormatDetail, Compare, Guide, NotFound } = pages
   return (
     <>
-    <AnalyticsEvents />
     <ScrollToTop />
     <TrailingSlash />
     <Routes>

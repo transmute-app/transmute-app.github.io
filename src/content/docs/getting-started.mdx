@@ -18,11 +18,15 @@ You’ll need [Docker and Docker Compose](https://docs.docker.com/get-docker/) i
 
 Create a folder for your installation and download the project’s Compose file:
 
+<DockerInstall>
+
 ```bash
 mkdir transmute
 cd transmute
 wget "https://raw.githubusercontent.com/transmute-app/transmute/refs/heads/main/docker-compose.yml"
 ```
+
+</DockerInstall>
 
 The file uses the `latest` image, exposes port `3313`, and stores application data in a named Docker volume mounted at `/app/data`.
 
@@ -30,9 +34,13 @@ The file uses the `latest` image, exposes port `3313`, and stores application da
 
 ### 2. Start Transmute
 
+<DockerInstall>
+
 ```bash
 docker compose up -d
 ```
+
+</DockerInstall>
 
 Docker downloads the image on the first run. Once it starts, open [localhost:3313](http://localhost:3313). If Docker is running on another machine, use that machine’s address with port `3313` instead.
 

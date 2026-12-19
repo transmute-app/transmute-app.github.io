@@ -4,6 +4,7 @@ import { FaDocker, FaXmark } from 'react-icons/fa6'
 import { LuArrowLeftRight, LuArrowRight } from 'react-icons/lu'
 import { conversionHref, selectedConversion, type CatalogFormat } from '../lib/formatCatalog'
 import FormatIcon from './FormatIcon'
+import { DockerInstallLink } from './InstallLinks'
 
 const subscribe = () => () => {}
 
@@ -161,9 +162,9 @@ export default function ConversionWorkflow({ format }: { format: CatalogFormat }
             </li>
           </ol>
           <div className="conversion-workflow-actions">
-            <Link to="/docs/getting-started/" className="primary">
+            <DockerInstallLink className="primary">
               <FaDocker aria-hidden="true" /> Install Transmute
-            </Link>
+            </DockerInstallLink>
             <Link to="/docs/converting-files/" className="formats-text-link">
               Workspace guide <LuArrowRight aria-hidden="true" />
             </Link>

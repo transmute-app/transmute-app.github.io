@@ -153,7 +153,8 @@ const mdxFiles = readdirSync(DOCS).filter((f) => f.endsWith('.mdx'))
 const docs = mdxFiles
   .map((file) => {
     const raw = readFileSync(resolve(DOCS, file), 'utf-8')
-    const { attributes, body } = fm(raw)
+    // Omit MDX-only copy tracking wrappers from the plain-text docs.
+    const { attributes, body } = fm(raw.replace(/^<\/?DockerInstall>\r?\n\r?\n/gm, ''))
     const slug = file.replace(/\.mdx$/, '')
     return { slug, title: attributes.title, description: attributes.description, order: attributes.order ?? 99, body }
   })

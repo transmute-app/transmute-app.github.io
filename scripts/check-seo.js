@@ -42,6 +42,15 @@ for (const route of routes) {
     const breadcrumbs = data.find((entry) => entry['@type'] === 'BreadcrumbList')
     assert(breadcrumbs, `Missing breadcrumbs: ${route}`)
     assert.equal(breadcrumbs.itemListElement.at(-1).item, `https://transmute.sh${route}`)
+    if (route.startsWith('/docs/')) {
+      const entry = '/docs/getting-started/'
+      const trail = route === entry ? ['/', entry] : ['/', entry, route]
+      assert.deepEqual(breadcrumbs.itemListElement.map(crumb => crumb.item),
+        trail.map(path => `https://transmute.sh${path}`), `Docs breadcrumb schema: ${route}`)
+      const nav = html.match(/<nav aria-label="Breadcrumb"[^>]*>([\s\S]*?)<\/nav>/)?.[1]
+      assert.deepEqual([...nav.matchAll(/href="([^"]+)"/g)].map(m => m[1]),
+        trail.slice(0, -1), `Docs breadcrumb links: ${route}`)
+    }
   }
   assert(!html.includes('<noscript>'), `Stale fallback: ${route}`)
   assert(!html.includes('<!--$?-->') && !html.includes('id="S:'), `Content requires a reveal script: ${route}`)

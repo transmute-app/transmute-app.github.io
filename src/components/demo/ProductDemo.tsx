@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { FaDownload, FaSyncAlt, FaTimes } from 'react-icons/fa'
 import { FaArrowRightArrowLeft, FaClockRotateLeft, FaFile, FaGear, FaUser } from 'react-icons/fa6'
 import { LuArrowRight, LuImages, LuRotateCcw, LuUpload } from 'react-icons/lu'
+import { trackAction } from '../../lib/analytics'
 import DemoDialog, { type DialogContent } from './DemoDialog'
 import DemoTable, { type DemoRow } from './DemoTable'
 import {
@@ -120,9 +121,11 @@ function Workspace() {
     if (!running) return
     const timer = window.setTimeout(() => {
       setJobs((current) => current.map((job) => (job === running ? { ...job, complete: true } : job)))
+      // The queue runs in batch order. Count only the last job, outside the state updater.
+      if (running.id === batch.at(-1)) trackAction('demo_completed', running.mode.toLowerCase())
     }, 820)
     return () => window.clearTimeout(timer)
-  }, [running])
+  }, [running, batch])
 
   function navigate(next: Page) {
     setSelected([])

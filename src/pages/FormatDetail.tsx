@@ -12,6 +12,7 @@ import Breadcrumbs from '../components/Breadcrumbs'
 import { formatMetadata } from '../seo'
 import { useSEO } from '../hooks/useSEO'
 import NotFound from './NotFound'
+import { DockerInstallLink } from '../components/InstallLinks'
 import '../components/conversions.css'
 
 const SAMPLE_REPO = 'https://github.com/transmute-app/transmute/blob/main/assets/samples'
@@ -201,9 +202,9 @@ export default function FormatDetail() {
             <p className="format-full-name">{format.name}</p>
             <p className="format-intro">{intro}</p>
             <div className="format-hero-actions">
-              <Link to="/docs/getting-started/" className="primary">
+              <DockerInstallLink className="primary">
                 <FaDocker aria-hidden="true" /> Install Transmute <LuArrowRight aria-hidden="true" />
-              </Link>
+              </DockerInstallLink>
               <a href="#conversion-options" className="formats-text-link">
                 Explore conversions <FaArrowDown aria-hidden="true" />
               </a>
@@ -264,9 +265,9 @@ export default function FormatDetail() {
                   How to {exporting ? 'convert' : 'create'} {format.id.toUpperCase()} files
                 </h2>
               </div>
-              <Link to="/docs/getting-started/" className="formats-text-link">
+              <DockerInstallLink className="formats-text-link">
                 First time? Set up Transmute <LuArrowRight aria-hidden="true" />
-              </Link>
+              </DockerInstallLink>
             </div>
             <ol>
               {steps.map((step, index) => (
