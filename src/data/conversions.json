@@ -1,4 +1,14 @@
 {
+  "3ds": [
+    "dae",
+    "fbx",
+    "glb",
+    "gltf",
+    "obj",
+    "ply",
+    "stl",
+    "x"
+  ],
   "3g2": [
     "3gp",
     "aac",
@@ -68,14 +78,19 @@
     "wmv"
   ],
   "3mf": [
+    "3ds",
+    "dae",
+    "fbx",
     "glb",
+    "gltf",
     "jpeg",
     "obj",
     "off",
     "ply",
     "png",
     "stl",
-    "webp"
+    "webp",
+    "x"
   ],
   "7z": [
     "cb7",
@@ -396,6 +411,7 @@
     "ppm",
     "qoi",
     "sgi",
+    "svg",
     "tga",
     "tiff",
     "webp",
@@ -485,6 +501,16 @@
     "tiff",
     "webp",
     "xbm"
+  ],
+  "dae": [
+    "3ds",
+    "fbx",
+    "glb",
+    "gltf",
+    "obj",
+    "ply",
+    "stl",
+    "x"
   ],
   "dcx": [
     "apng",
@@ -792,6 +818,16 @@
     "textile",
     "txt"
   ],
+  "fbx": [
+    "3ds",
+    "dae",
+    "glb",
+    "gltf",
+    "obj",
+    "ply",
+    "stl",
+    "x"
+  ],
   "feather": [
     "csv",
     "env",
@@ -1018,7 +1054,10 @@
     "ppm",
     "qoi",
     "sgi",
+    "svg",
+    "telegram-webm",
     "tga",
+    "tgs",
     "tiff",
     "ts",
     "webm",
@@ -1027,13 +1066,28 @@
     "xbm"
   ],
   "glb": [
+    "3ds",
+    "dae",
+    "fbx",
+    "gltf",
     "jpeg",
     "obj",
     "off",
     "ply",
     "png",
     "stl",
-    "webp"
+    "webp",
+    "x"
+  ],
+  "gltf": [
+    "3ds",
+    "dae",
+    "fbx",
+    "glb",
+    "obj",
+    "ply",
+    "stl",
+    "x"
   ],
   "heic": [
     "apng",
@@ -1292,6 +1346,7 @@
     "ppm",
     "qoi",
     "sgi",
+    "svg",
     "tga",
     "tiff",
     "webp",
@@ -1656,6 +1711,8 @@
     "oga",
     "ogv",
     "opus",
+    "telegram-webm",
+    "tgs",
     "ts",
     "wav",
     "webm",
@@ -1841,13 +1898,18 @@
     "xlsx"
   ],
   "obj": [
+    "3ds",
+    "dae",
+    "fbx",
     "glb",
+    "gltf",
     "jpeg",
     "off",
     "ply",
     "png",
     "stl",
-    "webp"
+    "webp",
+    "x"
   ],
   "odp": [
     "html",
@@ -1895,13 +1957,18 @@
     "txt"
   ],
   "off": [
+    "3ds",
+    "dae",
+    "fbx",
     "glb",
+    "gltf",
     "jpeg",
     "obj",
     "ply",
     "png",
     "stl",
-    "webp"
+    "webp",
+    "x"
   ],
   "oga": [
     "aac",
@@ -2423,13 +2490,18 @@
     "xbm"
   ],
   "ply": [
+    "3ds",
+    "dae",
+    "fbx",
     "glb",
+    "gltf",
     "jpeg",
     "obj",
     "off",
     "png",
     "stl",
-    "webp"
+    "webp",
+    "x"
   ],
   "png": [
     "apng",
@@ -2458,7 +2530,10 @@
     "ppm",
     "qoi",
     "sgi",
+    "svg",
+    "telegram-webm",
     "tga",
+    "tgs",
     "tiff",
     "webp",
     "xbm"
@@ -2790,13 +2865,18 @@
     "vtt"
   ],
   "stl": [
+    "3ds",
+    "dae",
+    "fbx",
     "glb",
+    "gltf",
     "jpeg",
     "obj",
     "off",
     "ply",
     "png",
-    "webp"
+    "webp",
+    "x"
   ],
   "sub": [
     "ass",
@@ -2836,8 +2916,10 @@
     "qoi",
     "sgi",
     "svgz",
+    "telegram-webm",
     "tex",
     "tga",
+    "tgs",
     "tiff",
     "webp",
     "wmf",
@@ -2995,6 +3077,7 @@
     "ppm",
     "qoi",
     "sgi",
+    "svg",
     "tga",
     "webp",
     "xbm"
@@ -3188,6 +3271,8 @@
     "oga",
     "ogv",
     "opus",
+    "telegram-webm",
+    "tgs",
     "ts",
     "wav",
     "webp",
@@ -3236,7 +3321,10 @@
     "ppm",
     "qoi",
     "sgi",
+    "svg",
+    "telegram-webm",
     "tga",
+    "tgs",
     "tiff",
     "ts",
     "webm",
@@ -3309,6 +3397,16 @@
     "otf",
     "ttf",
     "woff"
+  ],
+  "x": [
+    "3ds",
+    "dae",
+    "fbx",
+    "glb",
+    "gltf",
+    "obj",
+    "ply",
+    "stl"
   ],
   "xbm": [
     "apng",
@@ -3470,6 +3568,7 @@
   "zip": [
     "7z",
     "cbz",
+    "pdf",
     "tar",
     "tar.bz2",
     "tar.gz",
