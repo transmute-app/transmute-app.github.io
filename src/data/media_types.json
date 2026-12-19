@@ -1797,6 +1797,18 @@
     ]
   },
   {
+    "id": "telegram-webm",
+    "full_name": "Telegram Video Sticker",
+    "classification": "video",
+    "description": "Telegram video stickers are WebM files that use the VP9 codec and contain no audio track. They can last up to three seconds.",
+    "extensions": [
+      "telegram-webm"
+    ],
+    "aliases": [
+      "telegram-webm"
+    ]
+  },
+  {
     "id": "tex",
     "full_name": "LaTeX",
     "classification": "document",
