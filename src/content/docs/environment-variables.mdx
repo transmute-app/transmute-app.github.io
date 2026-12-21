@@ -89,6 +89,25 @@ For OIDC configuration variables, please see [OIDC / SSO Integration](/docs/oidc
 
 See the [Intel](/guides/intel-video-encoding/) and [NVIDIA](/guides/gpu-video-conversion/#enable-nvidia-video-encoding) guides for Docker Compose setup, supported outputs and verification steps.
 
+### Downloads from private networks
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `ALLOWED_PRIVATE_DOWNLOAD_CIDRS` | `""` | Private networks allowed for direct downloads. |
+
+By default, Transmute only downloads files from public addresses. To also allow direct HTTP and HTTPS downloads from a NAS at `192.168.1.113`, add this entry under the Transmute service and recreate the container.
+
+```yaml
+environment:
+  - ALLOWED_PRIVATE_DOWNLOAD_CIDRS=192.168.1.113/32
+```
+
+Use CIDR notation and separate entries with commas, for example `192.168.1.113/32,fd12:3456::1/128`. Use `/32` for one private IPv4 host (RFC 1918) or `/128` for one unique local IPv6 host. For a whole subnet, use its network address, such as `192.168.1.0/24`. Invalid entries prevent Transmute from starting.
+
+Transmute checks every resolved address and redirect target. Loopback and link-local addresses remain blocked. This setting does not apply to media imports handled by `yt-dlp`.
+
+> **Important:** Anyone who can import URLs, including guests when `ALLOW_UNAUTHENTICATED` is enabled, can request any reachable port on the allowed hosts. Keep the list as narrow as possible.
+
 ### Media URL imports on Synology
 
 | Variable | Default | Description |
