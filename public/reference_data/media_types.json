@@ -142,6 +142,30 @@
     ]
   },
   {
+    "id": "amr",
+    "full_name": "Adaptive Multi-Rate",
+    "classification": "audio",
+    "description": "AMR is a speech codec designed for mobile phone calls. It can switch between several bit rates as network conditions change, and .amr files store the compressed speech for playback.",
+    "extensions": [
+      "amr"
+    ],
+    "aliases": [
+      "amr"
+    ]
+  },
+  {
+    "id": "ape",
+    "full_name": "Monkey's Audio",
+    "classification": "audio",
+    "description": "APE is the file format used by Monkey's Audio to compress recordings without losing any audio data. APE tags can store details such as the artist, album, and track title alongside the music.",
+    "extensions": [
+      "ape"
+    ],
+    "aliases": [
+      "ape"
+    ]
+  },
+  {
     "id": "apng",
     "full_name": "Animated Portable Network Graphics",
     "classification": "image",
@@ -175,6 +199,18 @@
     ],
     "aliases": [
       "ass"
+    ]
+  },
+  {
+    "id": "au",
+    "full_name": "Sun Audio",
+    "classification": "audio",
+    "description": "AU is an audio file format used on Sun and NeXT workstations. It supports several encodings, including uncompressed linear PCM and the mu-law encoding commonly used in telephone systems.",
+    "extensions": [
+      "au"
+    ],
+    "aliases": [
+      "au"
     ]
   },
   {
@@ -235,6 +271,18 @@
     ],
     "aliases": [
       "bmp"
+    ]
+  },
+  {
+    "id": "caf",
+    "full_name": "Core Audio Format",
+    "classification": "audio",
+    "description": "CAF is Apple's audio container for compressed and uncompressed sound. It supports recordings larger than 4 GB and can store markers and channel layouts alongside the audio.",
+    "extensions": [
+      "caf"
+    ],
+    "aliases": [
+      "caf"
     ]
   },
   {
@@ -407,6 +455,18 @@
     ]
   },
   {
+    "id": "dsf",
+    "full_name": "DSD Stream File",
+    "classification": "audio",
+    "description": "DSF is a file format developed by Sony for storing Direct Stream Digital (DSD) audio. It supports ID3 tags for track information and album artwork.",
+    "extensions": [
+      "dsf"
+    ],
+    "aliases": [
+      "dsf"
+    ]
+  },
+  {
     "id": "dta",
     "full_name": "Stata Data File",
     "classification": "data",
@@ -419,6 +479,18 @@
     ]
   },
   {
+    "id": "dts",
+    "full_name": "Digital Theater Systems Audio",
+    "classification": "audio",
+    "description": "DTS is a family of audio formats used for movie soundtracks in cinemas and home theaters. A .dts file can store a 5.1 surround sound mix with five main channels and a low-frequency effects channel.",
+    "extensions": [
+      "dts"
+    ],
+    "aliases": [
+      "dts"
+    ]
+  },
+  {
     "id": "dxf",
     "full_name": "Drawing Exchange Format",
     "classification": "model",
@@ -428,6 +500,18 @@
     ],
     "aliases": [
       "dxf"
+    ]
+  },
+  {
+    "id": "eac3",
+    "full_name": "Enhanced AC-3 (Dolby Digital Plus)",
+    "classification": "audio",
+    "description": "E-AC-3, also known as Dolby Digital Plus, is an audio codec used by streaming services and television broadcasters. It supports up to 7.1 channels of surround sound.",
+    "extensions": [
+      "eac3"
+    ],
+    "aliases": [
+      "eac3"
     ]
   },
   {
@@ -1153,6 +1237,18 @@
     ]
   },
   {
+    "id": "ogg",
+    "full_name": "Ogg Vorbis Audio",
+    "classification": "audio",
+    "description": "Ogg is an open multimedia container developed by the Xiph.Org Foundation. Files with the .ogg extension typically contain Vorbis audio, a lossy compression format used for music and streaming.",
+    "extensions": [
+      "ogg"
+    ],
+    "aliases": [
+      "ogg"
+    ]
+  },
+  {
     "id": "ogv",
     "full_name": "Ogg Video Container",
     "classification": "video",
@@ -1797,6 +1893,18 @@
     ]
   },
   {
+    "id": "telegram-webm",
+    "full_name": "Telegram Video Sticker",
+    "classification": "video",
+    "description": "Telegram video stickers are WebM files that use the VP9 codec and contain no audio track. They can last up to three seconds.",
+    "extensions": [
+      "telegram-webm"
+    ],
+    "aliases": [
+      "telegram-webm"
+    ]
+  },
+  {
     "id": "tex",
     "full_name": "LaTeX",
     "classification": "document",
@@ -1908,6 +2016,18 @@
     ],
     "aliases": [
       "tsv"
+    ]
+  },
+  {
+    "id": "tta",
+    "full_name": "True Audio",
+    "classification": "audio",
+    "description": "TTA, or True Audio, is a lossless codec that compresses multichannel PCM audio at 8, 16, or 24 bits per sample. Decoding a TTA file restores the original audio samples exactly.",
+    "extensions": [
+      "tta"
+    ],
+    "aliases": [
+      "tta"
     ]
   },
   {
@@ -2078,6 +2198,18 @@
     ],
     "aliases": [
       "woff2"
+    ]
+  },
+  {
+    "id": "wv",
+    "full_name": "WavPack Audio",
+    "classification": "audio",
+    "description": "WavPack stores losslessly compressed audio in .wv files. Its hybrid mode creates a smaller, lossy .wv file that plays on its own and an optional .wvc correction file that restores the original audio.",
+    "extensions": [
+      "wv"
+    ],
+    "aliases": [
+      "wv"
     ]
   },
   {
