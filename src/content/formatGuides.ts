@@ -52,15 +52,22 @@ export const formatGuides: Record<string, FormatGuide> = {
     related: ['csv', 'xlsx', 'json', 'feather'],
   },
   tgs: {
-    title: 'TGS to GIF, WebP & JSON: Telegram Sticker Converter',
-    description: 'Convert Telegram TGS stickers to GIF, WebP, APNG or Lottie JSON with self-hosted Transmute. Export animated stickers or extract their Lottie JSON.',
-    intro: 'Turn an existing Telegram animated sticker into a shareable animation or unpack its Lottie JSON. Transmute processes the file on your own instance.',
-    steps: ['Open your Transmute instance and upload the .tgs sticker.', 'Choose GIF for broad compatibility, WebP or APNG for an animated image, or JSON for the underlying Lottie document.', 'Run the conversion, download the result, and preview it in the application where you intend to use it.'],
-    sections: [
-      { title: 'TGS to GIF or WebP: which should I choose?', text: 'Choose GIF when the destination requires it. Try animated WebP or APNG when your destination supports them and you need to preserve transparency. Rendering turns the vector animation into pixels, so inspect motion, edges and file size after export. Animation outputs require the renderer in your Transmute deployment; JSON extraction does not.' },
-      { title: 'What is a TGS file?', text: 'A TGS file is a gzip-compressed Lottie JSON document used for Telegram animated stickers. Exporting to JSON unpacks that document; it does not turn the sticker into a video. Keep the original TGS if you may need its vector animation again.' },
+    title: 'TGS Converter — Create & Convert Telegram Stickers | Transmute',
+    description: 'Create Telegram stickers from GIF, WebM, MP4, PNG, WebP or SVG with experimental TGS export. Convert TGS to GIF, WebP, APNG, MP4 or Lottie JSON.',
+    intro: 'Try experimental TGS export to turn simple artwork or a short loop into a Telegram sticker. Already have a .tgs file? Convert it to GIF, WebP, APNG or MP4, or extract the Lottie JSON.',
+    steps: [
+      'Upload a GIF, WebM, MP4, PNG, WebP or SVG to your Transmute instance, or start with an existing TGS sticker.',
+      'Choose TGS to create a sticker. For an existing sticker, choose an image or video format for playback, or JSON to inspect the animation.',
+      'Download the result and preview it. If the sticker loses detail, try fewer colors and simpler shapes.',
     ],
-    related: ['gif', 'webp', 'apng', 'json'],
+    sections: [
+      { title: 'How do I convert WebM or MP4 to TGS?', text: 'Trim the clip to three seconds or less. Transmute traces the frames into vector shapes, so a simple loop with flat colors works best. Detailed footage can exceed the 64 KiB TGS limit. For a video sticker, try Telegram WebM instead.' },
+      { title: 'Can I convert GIF or WebP to TGS?', text: 'Yes. Keep animations to three seconds or less. The exporter may simplify colors and motion to fit the sticker. If tracing fails, try removing shadows or large areas of partial transparency.' },
+      { title: 'How do I prepare a PNG or SVG for TGS export?', text: 'Use a PNG with clear outlines or a static SVG with simple paths and shapes. Remove filters, masks and embedded images from SVG artwork. A still image stays still in the TGS file.' },
+      { title: 'Should I convert TGS to GIF or WebP?', text: 'Choose GIF for broad compatibility. Try animated WebP or APNG for smoother transparent edges. Preview the animation in the app where you plan to share it.' },
+      { title: 'What is a TGS file?', text: 'A TGS file is a gzip-compressed Lottie JSON document used for Telegram animated stickers. Choose JSON to unpack the original animation data or MP4 to render it as a video.' },
+    ],
+    related: ['gif', 'webp', 'json', 'telegram-webm'],
   },
   kepub: {
     title: 'EPUB to KEPUB & KEPUB to EPUB Converter for Kobo',

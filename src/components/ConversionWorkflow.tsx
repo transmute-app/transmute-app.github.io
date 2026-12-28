@@ -10,6 +10,10 @@ const subscribe = () => () => {}
 
 function conversionNotes(from: CatalogFormat, to: CatalogFormat) {
   const notes: string[] = []
+  if (to.id === 'tgs')
+    notes.push(
+      'TGS export is experimental. Use simple shapes and flat colors. Keep animations and video clips to three seconds or less.',
+    )
   if (from.id === 'tgs' && to.id === 'mp4')
     notes.push('TGS to MP4 requires FFmpeg on your Transmute instance. The Docker image includes it.')
   if (from.id === 'png' && ['jpg', 'jpeg'].includes(to.id))
