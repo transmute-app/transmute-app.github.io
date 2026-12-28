@@ -18,7 +18,7 @@ import '../components/conversions.css'
 const SAMPLE_REPO = 'https://github.com/transmute-app/transmute/blob/main/assets/samples'
 const SAMPLE_RAW = 'https://raw.githubusercontent.com/transmute-app/transmute/refs/heads/main/assets/samples'
 const headings: Record<string, string> = {
-  tgs: 'TGS to GIF, WebP & JSON',
+  tgs: 'Create & Convert TGS Stickers for Telegram',
   kepub: 'EPUB to KEPUB. And back.',
   sav: 'SPSS SAV to CSV, Excel & JSON',
   dta: 'Stata DTA to CSV, Excel & JSON',

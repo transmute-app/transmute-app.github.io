@@ -120,8 +120,16 @@ assert(workflow.nodes[3].parameters.jsonBody.includes('$json.metadata.id'))
 assert.equal(workflow.nodes[4].parameters.options.response.response.responseFormat, 'file')
 console.log(`Verified ${guidePaths.size} guides, ${comparisons.length} comparisons and the n8n workflow.`)
 assert(!routes.includes('/conversions/unsigned/'), 'Hidden format is indexable')
-const tgs = await readFile('dist/conversions/tgs/index.html', 'utf8')
-assert(!tgs.includes('Convert to .<!-- -->tgs'), 'Unsupported TGS output claim')
+const tgs = (await readFile('dist/conversions/tgs/index.html', 'utf8')).replaceAll('<!-- -->', '')
+assert.match(tgs, /<title[^>]*>TGS Converter - Create &amp; Convert Telegram Stickers \| Transmute<\/title>/)
+assert.match(tgs, /<h1[^>]*>Create &amp; Convert TGS Stickers for Telegram<\/h1>/)
+assert.match(tgs, /experimental TGS export/i)
+for (const input of ['gif', 'webm', 'mp4', 'png', 'webp', 'svg']) {
+  assert(tgs.includes(`href="/conversions/tgs/?from=${input}#conversion-workflow"`), `Missing ${input} → TGS instructions`)
+}
+for (const output of ['gif', 'webp', 'apng', 'mp4', 'json']) {
+  assert(tgs.includes(`href="/conversions/tgs/?to=${output}#conversion-workflow"`), `Missing TGS → ${output} instructions`)
+}
 const sav = await readFile('dist/conversions/sav/index.html', 'utf8')
 assert(sav.includes('PDF is not a direct output'), 'Missing SAV PDF limitation')
 const notFound = await readFile('dist/404.html', 'utf8')
