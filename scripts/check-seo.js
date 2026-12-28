@@ -121,8 +121,8 @@ assert.equal(workflow.nodes[4].parameters.options.response.response.responseForm
 console.log(`Verified ${guidePaths.size} guides, ${comparisons.length} comparisons and the n8n workflow.`)
 assert(!routes.includes('/conversions/unsigned/'), 'Hidden format is indexable')
 const tgs = (await readFile('dist/conversions/tgs/index.html', 'utf8')).replaceAll('<!-- -->', '')
-assert.match(tgs, /<title[^>]*>TGS Converter — Create &amp; Convert Telegram Stickers \| Transmute<\/title>/)
-assert.match(tgs, /<h1[^>]*>TGS Converter — Create &amp; Convert Telegram Stickers<\/h1>/)
+assert.match(tgs, /<title[^>]*>TGS Converter - Create &amp; Convert Telegram Stickers \| Transmute<\/title>/)
+assert.match(tgs, /<h1[^>]*>Create &amp; Convert TGS Stickers for Telegram<\/h1>/)
 assert.match(tgs, /experimental TGS export/i)
 for (const input of ['gif', 'webm', 'mp4', 'png', 'webp', 'svg']) {
   assert(tgs.includes(`href="/conversions/tgs/?from=${input}#conversion-workflow"`), `Missing ${input} → TGS instructions`)

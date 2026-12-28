@@ -52,7 +52,7 @@ export const formatGuides: Record<string, FormatGuide> = {
     related: ['csv', 'xlsx', 'json', 'feather'],
   },
   tgs: {
-    title: 'TGS Converter — Create & Convert Telegram Stickers | Transmute',
+    title: 'TGS Converter - Create & Convert Telegram Stickers | Transmute',
     description: 'Create Telegram stickers from GIF, WebM, MP4, PNG, WebP or SVG with experimental TGS export. Convert TGS to GIF, WebP, APNG, MP4 or Lottie JSON.',
     intro: 'Try experimental TGS export to turn simple artwork or a short loop into a Telegram sticker. Already have a .tgs file? Convert it to GIF, WebP, APNG or MP4, or extract the Lottie JSON.',
     steps: [
